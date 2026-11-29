@@ -1,0 +1,513 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobil Hálózatmenedzsment</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<h1 id="mobil-hálózatmenedzsment-mobile-network-management">Mobil hálózatmenedzsment (Mobile Network Management)</h1>
+<h1 id="bevezetés">Bevezetés</h1>
+<h2 id="mobilhálózatok-–-5g-3gpp-architektúra">Mobilhálózatok – 5G 3GPP architektúra</h2>
+<p><em>(Ábra – az egyes rétegek és komponensek:)</em></p>
+<p><strong>Hálózatmenedzsment (Network Management)</strong> funkciói:</p>
+<ul>
+<li><strong>CM</strong> (Configuration Management – konfigurációmenedzsment)</li>
+<li><strong>CHG</strong> (Charging – számlázás/tarifálás)</li>
+<li><strong>FM</strong> (Fault Management – hibamenedzsment)</li>
+<li><strong>PM</strong> (Performance Management – teljesítménymenedzsment)</li>
+<li><strong>SA</strong> (Service Assurance – szolgáltatásbiztosítás)</li>
+<li><strong>MDA</strong> (Management Data Analytics – menedzsmentadat-analitika)</li>
+</ul>
+<p><strong>Alkalmazások és kitettség:</strong></p>
+<ul>
+<li>Apps (alkalmazások)</li>
+<li><strong>NEF</strong> (Network Exposure Function – hálózati kitettségi funkció) / <strong>CAMARA</strong> IF-ek (interfészek; a CAMARA a mobilhálózati API-kat szabványosító nyílt forráskódú kezdeményezés neve)</li>
+</ul>
+<p><strong>Végberendezés (felhasználói oldal):</strong></p>
+<ul>
+<li><strong>OS</strong> (Operating System – operációs rendszer)</li>
+<li><strong>UE</strong> (User Equipment – felhasználói végberendezés, pl. telefon)</li>
+</ul>
+<p><strong>Rádiós hálózat (Radio):</strong></p>
+<ul>
+<li>Radio Cells (rádiós cellák)</li>
+<li><strong>DU</strong> (Distributed Unit – elosztott egység)</li>
+<li><strong>CU</strong> (Centralized Unit – központosított egység)</li>
+</ul>
+<p><strong>Core (maghálózat):</strong></p>
+<ul>
+<li><strong>UPF</strong> (User Plane Function – felhasználói síkfunkció)</li>
+<li><strong>SMF</strong> (Session Management Function – munkamenet-kezelési funkció)</li>
+<li><strong>AMF</strong> (Access and Mobility Management Function – hozzáférés- és mobilitáskezelési funkció)</li>
+<li><strong>PCF</strong> (Policy Control Function – szabályzatvezérlési funkció)</li>
+<li><strong>UDM</strong> (Unified Data Management – egységes adatkezelés)</li>
+</ul>
+<p><strong>IMS</strong> (IP Multimedia Subsystem – IP multimédia alrendszer; <strong>IP</strong> – Internet Protocol, internetprotokoll):</p>
+<ul>
+<li><strong>CSCF</strong> (Call Session Control Function – hívásmunkamenet-vezérlési funkció)</li>
+<li><strong>MRF</strong> (Media Resource Function – médiaerőforrás-funkció)</li>
+<li><strong>BGF</strong> (Border Gateway Function – határátjáró-funkció)</li>
+<li><strong>AS</strong> (Application Server – alkalmazásszerver) / <strong>HSS</strong> (Home Subscriber Server – előfizetői adatbázis-szerver)</li>
+</ul>
+<p><strong>Egyéb:</strong> External network (külső hálózat), App server (alkalmazásszerver), Transport (szállítási hálózat), Cloud infrastructure (felhőinfrastruktúra)</p>
+<p>3GPP hálózatmenedzsment-specifikációk: <a href="https://www.3gpp.org/dynareport?code=TSG-WG--S5.htm">https://www.3gpp.org/dynareport?code=TSG-WG--S5.htm</a></p>
+<h2 id="oran-architektúra-és-vezérlési-hurkok">ORAN architektúra és vezérlési hurkok</h2>
+<p><em>(Ábra – rApps, xApps)</em></p>
+<ul>
+<li><strong>rApp</strong> (a Non-RT RIC-en futó alkalmazás; RIC – RAN Intelligent Controller, RAN intelligens vezérlő; Non-RT – Non-Real-Time, nem valós idejű): lassabb időskálájú optimalizáló alkalmazások</li>
+<li><strong>xApp</strong> (a Near-RT RIC-en futó alkalmazás; Near-RT – Near-Real-Time, közel valós idejű): gyorsabb időskálájú vezérlő alkalmazások</li>
+</ul>
+<hr>
+<h1 id="teljesítménymonitorozás-szolgáltatásminőség-biztosítás-analitika">Teljesítménymonitorozás, szolgáltatásminőség-biztosítás, analitika</h1>
+<h2 id="teljesítménymonitorozás-performance-monitoring-pm-számlálók-vs.-események">Teljesítménymonitorozás (Performance Monitoring, PM): számlálók vs. események</h2>
+<p><strong>Számlálók (Counters)</strong></p>
+<ul>
+<li><strong>NE</strong>-nként (Network Element – hálózati elem) és <strong>NF</strong>-enként (Network Function – hálózati funkció) aggregálva</li>
+<li>Időben aggregálva, 5–15 perces <strong>ROP</strong>-fájlokban (Result Output Period – eredménykimeneti periódus)</li>
+<li>Kompakt numerikus értékek (összeg, minta, gauge/pillanatérték)</li>
+<li><strong>KPI</strong>-számítás (Key Performance Indicator – kulcsfontosságú teljesítménymutató), monitorozás, historikus elemzés</li>
+<li>Kevésbé terhelő, nagy számú számláló aktiválható és gyűjthető</li>
+<li>Belső eseményeken alapul</li>
+<li>Konfigurációváltoztatási döntések, trendek, zárt hurkok nagyobb időskálán (órák, napok, hónapok)</li>
+</ul>
+<p><strong>Események (Events)</strong></p>
+<ul>
+<li>Protokoll- vagy belső node/NF tranzakciók</li>
+<li>Mérési eredmények (rádiós vagy transzport)</li>
+<li>Valós idejű</li>
+<li>Részletes, paraméterekkel</li>
+<li>Hibaelhárításra és dedikált felhasználási esetekre használják (pl. <strong>EEA</strong> – Ericsson Expert Analytics – esetén)</li>
+<li>Nagy terhelés, csak korlátozott számú esemény dolgozható fel külsőleg</li>
+<li>Lehetővé teszi a flexibilis számlálókat és KPI-kat</li>
+<li>Rövid, megelőző zárt hurkok</li>
+</ul>
+<h2 id="szolgáltatásbiztosítás-service-assurance">Szolgáltatásbiztosítás (Service assurance)</h2>
+<ul>
+<li><strong>SLA</strong> (Service Level Agreement – szolgáltatásszint-megállapodás) és <strong>SLS</strong> (Service Level Specification – szolgáltatásszint-specifikáció) követelmények kialakítása és kezelése a <strong>CSC</strong>-k (Communication Service Customer – kommunikációs szolgáltatás ügyfele) és a <strong>CSP</strong> (Communication Service Provider – kommunikációs szolgáltató) között
+<ul>
+<li>Manuális és/vagy automatizált (zárt) vezérlési hurkok</li>
+<li>Előfizetői csoportonként, szeletenként (slice), szolgáltatásonként, munkamenetenként</li>
+<li>Reaktív, vagy (lehetőleg) proaktív módon</li>
+<li>Erőforrás-hatékony módon</li>
+<li>Több SLA követelményeinek figyelembevételével</li>
+</ul>
+</li>
+</ul>
+<h2 id="példa-zárt-hurkú-szolgáltatásminőség-biztosításra">Példa zárt hurkú szolgáltatásminőség-biztosításra</h2>
+<p><em>(Ábra – menedzsmenttartomány, PM/analitika/biztosítás, RAN-tartomány, Core-tartomány)</em></p>
+<p>Az ábra elemei: Management Domain (menedzsmenttartomány); PM/Analytics/Assurance (PM/analitika/biztosítás); PM system – <strong>CTR</strong> (Cell Trace Record – celladat-nyomkövetési rekord) és <strong>EBM</strong> (Event-Based Monitoring – eseményalapú monitorozás) eseménygyűjtés; KPI-k; QoS Evaluation (QoS-kiértékelés); QoS Session Manager (QoS munkamenet-kezelő); SLS; RAN-tartomány: <strong>gNB</strong> (next-generation NodeB – az 5G bázisállomás), PM eseménygenerálás (CTR), UE alkalmazások/kliens, DU ütemező (scheduler); Core-tartomány: PCF, SMF, UPF; QoS-konfiguráció frissítése; munkamenet/szabályzat módosítása.</p>
+<p><strong>Lépések:</strong></p>
+<ol>
+<li>A rádiós környezetet/működést leíró rádiós események (CTR) és a QoS-mérésekkel ellátott Core-események (EBM) folyamatosan a PM-hez kerülnek.</li>
+<li>Az analitikai rendszerben kiértékelik a QoS-t, és a KPI-kat összehasonlítják az SLS-célokkal: HA az SLS nem teljesül, vagy a rádió kockázatot jelez, a QoS Session Manager a PCF-en keresztül QoS-emelést kezdeményez.</li>
+<li>Az új QoS-osztály kiosztását jelzik az UPF és a RAN ütemező felé.</li>
+<li>A munkamenetet a rádióban és a core-ban az új QoS-osztálynak megfelelően kezelik.</li>
+<li>Az SLS teljesül.</li>
+</ol>
+<h2 id="áteresztőképesség-különböző-5qi-konfigurációk-mellett-és-javasolt-beavatkozások">Áteresztőképesség különböző 5QI-konfigurációk mellett és javasolt beavatkozások</h2>
+<p><strong>Példa a beavatkozás kiválasztására</strong></p>
+<p><em>(Ábra – áteresztőképesség (Mbps – megabit per másodperc) a különböző <strong>5QI</strong>-konfigurációk (5G QoS Identifier – 5G QoS-azonosító) mellett)</em></p>
+<p>Javasolt beavatkozások:</p>
+<ul>
+<li><strong>A1</strong> – 5QI-váltás (5QI change)</li>
+<li><strong>A2</strong> – a terhelés csökkentése (Decrease load)</li>
+<li><strong>A3</strong> – a rádiós környezet javítása (Improve radio)</li>
+</ul>
+<h2 id="az-analitika-fő-funkciói">Az analitika fő funkciói</h2>
+<ul>
+<li>Adatgyűjtés különféle hálózati és külső forrásokból</li>
+<li>Historikus és aktuális adatok, KPI-számítás, különböző forrásokból és tartományokból származó adatok korrelálása, statisztikák készítése, szűrés, aggregálás</li>
+<li>Adatok elemzése
+<ul>
+<li>Az aktuális KPI-k összehasonlítása a célértékekkel (pl. az SLS-ből)</li>
+<li>Küszöbsértések, anomáliák, kockázatok észlelése</li>
+<li>ML-modellek (tanítás, futtatás, frissítés): becslések, észlelés, előrejelzések</li>
+<li>Kiváltó okok (root cause) azonosítása</li>
+</ul>
+</li>
+<li>Adatszolgáltatás az analitika fogyasztói számára (kérés–válasz alapon, illetve feliratkozással)</li>
+</ul>
+<h2 id="példák-szabványos-analitikai-felhasználási-esetekre">Példák szabványos analitikai felhasználási esetekre</h2>
+<ul>
+<li>Historikus statisztikák, analitikai adatok előrejelzése</li>
+<li>Rádiós lefedettség, interferenciaproblémák, szelet- és szolgáltatáslefedettség, lapozás (paging) optimalizálása</li>
+<li>Antenna elektromos dőlésszöge (electric tilt), teljesítményoptimalizálás</li>
+<li>SLS-elemzés, áteresztőképesség- és késleltetéselemzés</li>
+<li>Forgalom-előrejelzés, torlódás (congestion) észlelése és előrejelzése</li>
+<li>Edge computing (peremszámítás) elemzés</li>
+<li>Hibamenedzsment, kiváltó ok elemzés, szolgáltatás-helyreállítás</li>
+<li>Energiatakarékosság</li>
+<li>Mobilitási eljárás, átadás (handover) optimalizálása</li>
+<li>Szoftverfrissítés elemzése, ellenőrzése</li>
+<li>NF-, felhő- és rádióerőforrás-kihasználtság, optimalizálás</li>
+<li>ML-modell tanítása, ellenőrzése, futtatása</li>
+<li>NF-skálázás, méretezés</li>
+<li>Forgalomterelés (traffic steering)</li>
+<li>Csalásfelderítés (fraud detection)</li>
+</ul>
+<h2 id="kapcsolat--és-szolgáltatásminőség">Kapcsolat- és szolgáltatásminőség</h2>
+<p><strong>QoS</strong></p>
+<ul>
+<li>Hagyományos szolgáltatásszint-megállapodások/specifikációk</li>
+<li>Független a szolgáltatástípusoktól</li>
+<li>Főként a kapcsolat minőségét jellemzi</li>
+<li>Áteresztőképesség, csomagvesztés, késleltetés, jitter (késleltetésingadozás), burst (löketszerű forgalom) metrikák</li>
+</ul>
+<p><strong>QoE</strong></p>
+<ul>
+<li>Végfelhasználói szolgáltatásminőség</li>
+<li>Szolgáltatástípustól függő</li>
+<li>Közvetlenül befolyásolja a felhasználó érzékelését: <strong>MOS</strong> (Mean Opinion Score – átlagos véleménypontszám), kapcsolatfelépítési/letöltési idő, megakadási (stall) idő, videófelbontás</li>
+<li>Technikai: puffer-, képkocka- stb. paraméterek</li>
+<li>Példák:
+<ul>
+<li><strong>WebRTC</strong> (Web Real-Time Communication – webes valós idejű kommunikáció)</li>
+<li><strong>DASH</strong>-videó (Dynamic Adaptive Streaming over HTTP – dinamikus adaptív videóstreamelés HTTP-n; <strong>HTTP</strong> – HyperText Transfer Protocol): goDASH Ref 1, goDASH Ref 2</li>
+</ul>
+</li>
+</ul>
+<h2 id="a-szolgáltatásminőség-biztosítás-kihívásai-mobilhálózatokban">A szolgáltatásminőség-biztosítás kihívásai mobilhálózatokban</h2>
+<ul>
+<li>Titkosított forgalom</li>
+<li>A végfelhasználói/alkalmazásszintű mérésekhez való hozzáférés hiánya</li>
+<li>Többszolgáltatásos hálózat</li>
+<li>Eltérő QoS- és szeletkonfigurációk</li>
+<li>Változó rádiós környezet, mobilitás</li>
+<li>Változó/különböző cellaterhelési helyzetek (napi ingadozás, zsúfolt cellák)</li>
+<li>Több protokoll együttműködése (pl. szolgáltatás-adaptivitás, szállítási protokollok)</li>
+<li>Elosztott architektúra (virtuális funkciók, felhőinfrastruktúra)</li>
+</ul>
+<h2 id="szolgáltatásminőség-differenciálás">Szolgáltatásminőség-differenciálás</h2>
+<ul>
+<li>QoS-folyamok (5QI-k)</li>
+<li>Hálózati szeletelés (network slicing)</li>
+<li>Fejlett rádiós funkciók</li>
+<li>UE útvonalválasztás (core)</li>
+<li>Transzport (<strong>Diffserv</strong> – Differentiated Services, megkülönböztetett szolgáltatások; <strong>L4S</strong> – Low Latency, Low Loss, Scalable Throughput, alacsony késleltetésű, alacsony veszteségű, skálázható áteresztőképességű; <strong>SCONE</strong> – Standard Communication with Network Elements, szabványos kommunikáció hálózati elemekkel)</li>
+<li>További olvasnivaló:
+<ul>
+<li><a href="https://www.ericsson.com/en/differentiated-connectivity/technology">https://www.ericsson.com/en/differentiated-connectivity/technology</a></li>
+<li><a href="https://www.ericsson.com/en/network-slicing">https://www.ericsson.com/en/network-slicing</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="új-ietf-protokollok-scone-l4s">Új IETF protokollok: SCONE, L4S</h2>
+<p>(<strong>IETF</strong> – Internet Engineering Task Force, az internetes szabványokat kidolgozó szervezet)</p>
+<p><strong>SCONE</strong></p>
+<ul>
+<li>Hálózat által kikényszerített sebességszabályzat</li>
+<li>Lassabb (~másodperces tartomány), proaktív, QUIC-jelöléssel</li>
+<li>A hálózati csomópont jelzi a rendelkezésre álló áteresztőképességet, a kliensek ehhez igazítják a videó bitrátáját</li>
+<li>Adaptív bitrátájú videóstreamelés</li>
+</ul>
+<p><strong>L4S</strong></p>
+<ul>
+<li>Alacsony veszteséget és alacsony késleltetést tart fenn</li>
+<li>Gyors (~ezredmásodperces tartomány), reaktív, <strong>ECN</strong>-jelöléssel (Explicit Congestion Notification – explicit torlódásjelzés)</li>
+<li>Aktív sormenedzsmenten alapul: a router ECN-biteket jelöl, a kliens azonnal csökkenti a sebességét, kiküszöbölve a hosszú késleltetési szakaszt</li>
+<li><strong>URLLC</strong> (Ultra-Reliable Low-Latency Communications – rendkívül megbízható, alacsony késleltetésű kommunikáció), felhőalapú játék (cloud gaming), <strong>XR/VR</strong> (Extended Reality / Virtual Reality – kiterjesztett valóság / virtuális valóság)</li>
+</ul>
+<h2 id="hálózati-szeletelés-network-slicing-–-újdonság-az-5g-ben">Hálózati szeletelés (Network slicing) – újdonság az 5G-ben</h2>
+<ul>
+<li>Több hálózat ugyanazon a fizikai infrastruktúrán
+<ul>
+<li>Több üzemeltető egy hálózatban</li>
+<li>Külön szeletek különböző előfizetői csoportoknak</li>
+<li>Szeletek különböző szolgáltatásoknak</li>
+</ul>
+</li>
+<li>Különböző szeletekben különböző QoS-konfigurációk lehetségesek, ugyanazon szolgáltatáshoz különböző prioritások állíthatók be</li>
+<li>Logikailag végponttól végpontig (<strong>e2e</strong> – end-to-end) konfigurálva (minden tartományban, NF-ben)</li>
+<li>Ugyanazon erőforrások megosztása, hatékonyabb</li>
+<li>De egyúttal bonyolultabb konfiguráció és üzemeltetés → szándékalapú menedzsment (intent management), <strong>AI</strong> (Artificial Intelligence – mesterséges intelligencia) módszerek használata</li>
+<li>Nehezebb teljesíteni az SLA-célokat (erőforrás- és költséghatékony módon)</li>
+</ul>
+<h2 id="rádiókonfiguráció-és-szeletelési-forgatókönyvek">Rádiókonfiguráció és szeletelési forgatókönyvek</h2>
+<p><strong>Szeletelés és particionálás a RAN-ban</strong></p>
+<p><em>(Ábra – QoS 1–5 → Slice A–D → RAN-partíciók, erőforrás-megosztás (resource sharing); forrás: Ericsson Radio System)</em></p>
+<h2 id="qos--és-szeletkonfigurációs-példa">QoS- és szeletkonfigurációs példa</h2>
+<p><em>(Ábra és táblázat)</em></p>
+<p>Szeletek és QoS-osztályok:</p>
+<ul>
+<li><strong>Slice 3</strong> (prémium előfizetés – Premium subscription): 5QI = 1 audio, 5QI = 6 videó, 5QI = 9 internet</li>
+<li><strong>Slice 2</strong> (normál előfizetők – Normal subs.): 5QI = 1 hang (voice), 5QI = 9 internet, <strong>MBB</strong> (Mobile Broadband – mobil szélessáv)</li>
+<li><strong>Slice 1</strong> (ipari – Industry): 5QI = 65, URLLC</li>
+</ul>
+
+<table>
+<thead>
+<tr>
+<th>Szeletazonosító</th>
+<th>Partíció</th>
+<th>Megosztás %</th>
+<th>5QI</th>
+<th>Prioritás</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NSSAI</strong>-3 (Network Slice Selection Assistance Information – hálózati szelet kiválasztását segítő információ)</td>
+<td>3</td>
+<td>30</td>
+<td>1 / 6 / 9</td>
+<td>20 / 60 / 70</td>
+</tr>
+<tr>
+<td>NSSAI-2</td>
+<td>2</td>
+<td>60</td>
+<td>1 / 9</td>
+<td>20 / 90</td>
+</tr>
+<tr>
+<td>NSSAI-1</td>
+<td>1</td>
+<td>10</td>
+<td>65</td>
+<td>7</td>
+</tr>
+</tbody>
+</table><p><em>(A „Service" oszlop tartalma – audio, video, load, load, no – a PDF-ből nem olvasható ki egyértelműen.)</em></p>
+<hr>
+<h1 id="szolgáltatásminőség-becslő-és--előrejelző-ml-modellek">Szolgáltatásminőség-becslő és -előrejelző ML-modellek</h1>
+<h2 id="adatgyűjtés-rádiós-laborkörnyezetben">Adatgyűjtés rádiós laborkörnyezetben</h2>
+<p>A PM-események hasznosságának felméréséhez méréseket gyűjtünk és korrelációkat elemzünk:</p>
+<ul>
+<li>Alkalmazásszintű mérések
+<ul>
+<li>WebRTC W3C KPI-k (W3C – World Wide Web Consortium, a webes szabványokat kidolgozó szervezet)
+<ul>
+<li>Audió/videó, bejövő/kimenő, képkocka/csomag/átvitel, videó-/audióminőség</li>
+</ul>
+</li>
+<li><strong>Iperf</strong> (hálózati teljesítménymérő eszköz; teszt- és háttér-UE-k)</li>
+</ul>
+</li>
+<li>Hálózati PM-események:
+<ul>
+<li>Rádió (CU, DU, <strong>RB</strong>-nként – Resource Block, erőforrásblokk; UE-nként, cellánként, gNB-nként)</li>
+<li>Core (UPF, AMF, SMF)</li>
+<li><strong>TWAMP</strong> (Two-Way Active Measurement Protocol – kétirányú aktív mérési protokoll)</li>
+<li>Cradlepoint (mobil routerek gyártója/terméke)</li>
+<li>Felhőkörnyezet</li>
+</ul>
+</li>
+</ul>
+<p><em>(Ábra: <strong>K8S</strong> – Kubernetes-klaszter (konténerorkesztrációs platform) Jupyter Hub-bal (Python-környezet), Grafana-irányítópulttal, InfluxDB-vel (idősoradatbázis); PM Events végpont (<strong>LTNG</strong> – feltehetően LTTng, Linux Trace Toolkit next generation); EBM végpont; alkalmazásszerver; Cell 1, Cell 2; <strong>KIP</strong> (a forrás nem oldja fel); BaseBand (alapsávi egység); Core.)</em></p>
+<p>[1] Kísérletsorozat, 2025 nyara</p>
+<h2 id="becslő-modellek-kiváltó-ok-elemzéshez-rca">Becslő modellek kiváltó ok elemzéshez (RCA)</h2>
+<p>(<strong>RCA</strong> – Root Cause Analysis, kiváltó ok elemzés)</p>
+<p><strong>QoE (dekódolt képkockák) becslése fa alapú modellekkel</strong></p>
+<p><em>(Ábra)</em></p>
+<ul>
+<li>Fő kiváltóok-indikátor</li>
+<li>További indikátorok (prediktív észleléshez is használhatók)</li>
+<li>Terhelési probléma (Load issue)</li>
+<li>Rádiójel-probléma (Radio signal issue)</li>
+</ul>
+<h2 id="példa-prediktív-ml-modellre-átviteli-ráta-áteresztőképesség">Példa prediktív ML-modellre: átviteli ráta (áteresztőképesség)</h2>
+<p><em>(Ábra: tanítás és előrejelzés – a fontos csúcsokat/visszaesések jól jelzi előre a modell)</em></p>
+<p><strong>Jellemzők fontossága (Feature Importances):</strong></p>
+<ol>
+<li>per_ue_mac_harq_ul_nack_64_qam_lag_1: 17,75%</li>
+<li>per_ue_mac_harq_ul_nack_64_qam_lag_2: 12,49%</li>
+<li>per_ue_power_headroom_lag_1: 9,66%</li>
+<li>per_ue_rlc_arq_ul_ack_lag_1: 9,27%</li>
+<li>per_ue_ul_mac_ack_lag_1: 8,02%</li>
+<li>per_ue_ul_mac_ack_lag_2: 6,79%</li>
+<li>per_ue_power_headroom_prb_used_lag_1: 5,94%</li>
+<li>per_ue_power_headroom_lag_2: 5,69%</li>
+<li>per_ue_rlc_arq_ul_ack_lag_2: 4,63%</li>
+<li>per_ue_mac_harq_ul_nack_256_qam_lag_1: 3,56%</li>
+<li>per_ue_power_headroom_prb_used_lag_2: 3,05%</li>
+<li>per_ue_rlc_arq_ul_nack_lag_2: 2,99%</li>
+<li>per_ue_ul_mac_nack_lag_2: 2,74%</li>
+<li>per_ue_mac_harq_ul_nack_256_qam_lag_2: 2,48%</li>
+<li>per_ue_rlc_arq_ul_nack_lag_1: 1,53%</li>
+<li>per_ue_ul_mac_nack_lag_1: 1,15%</li>
+<li>per_ue_mac_harq_ul_nack_16_qam_lag_1: 1,10%</li>
+<li>per_ue_mac_harq_ul_nack_16_qam_lag_2: 0,58%</li>
+<li>per_ue_mac_harq_ul_nack_qpsk_lag_1: 0,45%</li>
+<li>per_ue_mac_harq_ul_nack_qpsk_lag_2: 0,12%</li>
+</ol>
+<p><em>A jellemzőnevek jelentése:</em></p>
+<ul>
+<li><strong>per_ue</strong> – felhasználói eszközönként</li>
+<li><strong>MAC</strong> – Medium Access Control (közeghozzáférés-vezérlés)</li>
+<li><strong>HARQ</strong> – Hybrid Automatic Repeat reQuest (hibrid automatikus ismétléskérés)</li>
+<li><strong>RLC</strong> – Radio Link Control (rádiós kapcsolatvezérlés)</li>
+<li><strong>ARQ</strong> – Automatic Repeat reQuest (automatikus ismétléskérés)</li>
+<li><strong>UL</strong> – Uplink (feltöltési, felfelé irányú adatforgalom)</li>
+<li><strong>ACK / NACK</strong> – Acknowledgement / Negative Acknowledgement (pozitív / negatív visszaigazolás)</li>
+<li><strong>QAM</strong> – Quadrature Amplitude Modulation (kvadratúra amplitúdómoduláció; 16-, 64-, 256-QAM a modulációs fokozat)</li>
+<li><strong>QPSK</strong> – Quadrature Phase Shift Keying (kvadratúra fáziseltolásos moduláció)</li>
+<li><strong>power_headroom</strong> – teljesítménytartalék (a UE adóteljesítményének még rendelkezésre álló tartaléka)</li>
+<li><strong>PRB</strong> – Physical Resource Block (fizikai erőforrásblokk)</li>
+<li><strong>lag_1 / lag_2</strong> – az 1, illetve 2 időlépéssel korábbi érték</li>
+</ul>
+<p><strong>Modell-teljesítmény:</strong> <strong>CV RMSE</strong> (Cross-Validation Root Mean Squared Error – keresztvalidált átlagos négyzetes hiba gyöke): 1813 ± 217; <strong>CV R2</strong> (Cross-Validation R-squared – keresztvalidált determinációs együttható): 0,32 ± 0,2</p>
+<ul>
+<li>Adatfelbontás: 5 s</li>
+<li>Használt időelőretolás (time advance): t+4 slot, bemeneti késleltetések (input lags): t-1 és t-2</li>
+<li>azaz az előrejelzési idő 20–25 s (5–6 km/s UE-sebességnél) <em>(a forrásban „km/s" szerepel, ami feltehetően elírás, valószínűleg km/h)</em></li>
+</ul>
+<h2 id="prediktív-modellek-folytatás">Prediktív modellek, folytatás</h2>
+<p><em>(Ábrák)</em></p>
+<ul>
+<li>Átviteli ráta (Delivery rate)</li>
+<li><strong>TTLB</strong> (Time To Last Byte – az utolsó bájt megérkezéséig eltelt idő)</li>
+<li><strong>RTT</strong> (Round-Trip Time – oda-vissza út ideje)</li>
+</ul>
+<h2 id="példa-proaktív-külső-beavatkozásra-videóközvetítés-mobilhálózatban">Példa proaktív külső beavatkozásra: videóközvetítés mobilhálózatban</h2>
+<p><em>(Ábra: mobilhálózat – hálózatmenedzsment, analitika, Exp.IF (Exposure Interface – kitettségi interfész, pl. CAMARA), RAN, Core, Transport; külső rendszer/alkalmazás; KPI-k és figyelmeztetések (4., 7. lépés))</em></p>
+<ol>
+<li>Az A mobilkamera közvetíti a versenyt. A többi kamera készenléti módban van (alacsony felbontású videót sugároz).</li>
+<li>Az analitikai rendszer valós időben monitorozza a RAN KPI-kat minden UE-re (a kamerákat csatlakoztató eszközökre).</li>
+<li>Az A UE-re szolgáltatásminőség-előrejelzés fut.</li>
+<li>A KPI-kat kiteszik a kamerákat vezérlő külső rendszernek/alkalmazásnak.</li>
+<li>Az A kamera kedvezőtlen rádiós körülmények közé kerül.</li>
+<li>A hálózati analitika előrejelzi a szolgáltatásminőség romlását a következő néhány másodpercben.</li>
+<li>A figyelmeztetést kiteszik a külső rendszernek.</li>
+<li>A külső rendszer úgy dönt, hogy áttér egy másik kamerára. A B kamerát választja, mert jobbak a rádiós KPI-i, mint a C kameráé.</li>
+<li>Az adás QoE-romlás nélkül átkerül a B kamerára, és elindul a szolgáltatásminőség-előrejelzés a B UE-re.</li>
+</ol>
+<h2 id="a-szolgáltatásminőség-megőrzése-valós-idejű-és-adaptív-forgalomnál">A szolgáltatásminőség megőrzése valós idejű és adaptív forgalomnál</h2>
+<p><strong>L4S + SCONE</strong></p>
+<p><strong>Korai kiváltás a SCONE-hoz a RAN L2 monitorozásával</strong> (<strong>L2</strong> – Layer 2, 2. réteg):</p>
+<ul>
+<li>Rádiós problémák előrejelzése:
+<ul>
+<li>A HARQ ACK és a <strong>BLER</strong> (Block Error Rate – blokkhibaarány) megfigyelése különböző modulációs sémáknál</li>
+</ul>
+</li>
+<li>Terhelési problémák előrejelzése:
+<ul>
+<li>Az ütemezési engedélyezési (scheduling grant) mechanizmusok megfigyelése</li>
+</ul>
+</li>
+</ul>
+<p><em>(Ábra: korai kiváltás és áteresztőképesség a SCONE-hoz (+ kiváltó ok); App., UE, RAN, UPF, App. Server; SCONE QUIC, L4S ECN, Transport, UL média)</em></p>
+<ul>
+<li><strong>L4S:</strong> alacsony késleltetés folyamatszinten, reaktív, rövid időskála, valós idejű szolgáltatások</li>
+<li><strong>SCONE:</strong> bitráta-javaslat, proaktív, makroszintű (több folyam), streamelési szolgáltatások</li>
+</ul>
+<h2 id="laborimplementációmérések">Laborimplementáció/mérések</h2>
+<ul>
+<li>A kiváltójel 2–5 másodperccel az áteresztőképesség-visszaesés előtt elküldhető</li>
+</ul>
+<p><em>(Ábra: jelölés indítása/leállítása (Start/Stop marking); proaktív módszer; reaktív módszer; HARQ ACK/NACK-ok; áteresztőképesség (Throughput); <strong>SINR</strong> – Signal-to-Interference-plus-Noise Ratio, jel/(interferencia+zaj) viszony; <strong>PUSCH</strong> – Physical Uplink Shared Channel, fizikai felfelé irányú megosztott csatorna; SCONE-jelölés (marking))</em></p>
+<hr>
+<h1 id="g-mobilhálózatok">6G mobilhálózatok</h1>
+<h2 id="a-mobilhálózatok-fejlődése">A mobilhálózatok fejlődése</h2>
+<p><em>(Idővonal-ábra)</em></p>
+<ul>
+<li><strong>1G</strong> (analóg): 1980–2000 közötti hálózatok</li>
+<li><strong>2G</strong> (1990-től): digitális (<strong>GSM</strong> – Global System for Mobile Communications, mobil távközlési globális rendszer; <strong>CDMA</strong> – Code Division Multiple Access, kódosztásos többszörös hozzáférés), széles körben elterjedt, <strong>SMS</strong> (Short Message Service – rövid szöveges üzenetek), <strong>GPRS</strong> (General Packet Radio Service – általános csomagkapcsolt rádiószolgáltatás), <strong>EDGE</strong> (Enhanced Data rates for GSM Evolution – fokozott adatsebesség a GSM fejlődéséhez)</li>
+<li><strong>3G</strong> (2000-től): <strong>UMTS</strong> (Universal Mobile Telecommunications System – univerzális mobil távközlési rendszer), <strong>CDMA2000</strong> (a CDMA 3G-s változata); <strong>CS + PS</strong> tartományok (Circuit Switched + Packet Switched – áramkörkapcsolt és csomagkapcsolt); mobilinternet; az első okostelefonok</li>
+<li><strong>4G</strong> (2010-től): <strong>LTE</strong> (Long Term Evolution – hosszú távú fejlődés); tisztán IP-alapú, <strong>VOLTE</strong> (Voice over LTE – hang LTE-n) is; MBB; közösségi média</li>
+<li><strong>5G</strong> (2020-tól): <strong>IoT</strong> (Internet of Things – dolgok internete), URLLC, <strong>eMBB</strong> (enhanced Mobile Broadband – továbbfejlesztett mobil szélessáv); hálózati szeletelés</li>
+<li><strong>6G</strong> (2030-tól): a következő diák</li>
+</ul>
+<h2 id="a-6g-fő-koncepciói-itu-t-vízió">A 6G fő koncepciói (ITU-T vízió)</h2>
+<p>(<strong>ITU-T</strong> – International Telecommunication Union – Telecommunication Standardization Sector, a Nemzetközi Távközlési Unió távközlési szabványosítási szektora)</p>
+<p><em>(Ábrás dia, szöveges tartalom nélkül)</em></p>
+<h2 id="g-rádiós-jellemzők-lehetővé-tevők">6G rádiós jellemzők, lehetővé tevők</h2>
+<ul>
+<li>Csak önálló (standalone) működés (az 5G-vel ellentétben)</li>
+<li>Több <strong>RAT</strong>-os (Radio Access Technology – rádióhozzáférési technológia) spektrummegosztás (az 5G-vel) a jó lefedettségért, új cm-hullámú sáv a kapacitásért</li>
+<li>Milliméteres hullám a nagyon nagy, akár 1 Tbps (terabit per másodperc) kapacitásért (új)</li>
+<li>Csökkentett késleltetés (&lt;1 ms) rövidebb <strong>TTI</strong>-vel (Transmission Time Interval – átviteli időintervallum), magasabb frekvenciasávokkal, rugalmas hullámformákkal és megelőző engedélyezési (preempt granting) mechanizmusokkal</li>
+<li>Közvetlen hozzáférés és átadás műholdas bázisállomáshoz</li>
+<li>Megnövelt szinkronizációs periódusok, több idle (készenléti) módban, AI-támogatás (jelentős energiamegtakarítás a hálózatban és az eszközökben)</li>
+<li>Massive <strong>MIMO</strong> (Multiple-Input Multiple-Output – többbemenetű, többkimenetű antennarendszer; több antenna, antennaelem): energiahatékonyság, jobb lefedettség, kapacitás, jelminőség</li>
+<li>Az UL (feltöltési) rádió egyre fontosabb (különösen XR/VR esetén), UL–<strong>DL</strong> (Downlink – letöltési irány) frekvenciák szétválasztva, megnövelt teljesítménykorlát, javított MIMO hullámforma és jel/zaj-detektálás</li>
+</ul>
+<h2 id="integrált-érzékelés-és-kommunikáció-isac-–-integrated-sensing-and-communication">Integrált érzékelés és kommunikáció (ISAC – Integrated Sensing and Communication)</h2>
+<ul>
+<li>Továbbfejlesztett (beltéri és kültéri) pozicionálás (passzív módszerek)</li>
+<li>Radarszerű érzékelés (aktív módszerek), érzékelésre képes bázisállomások</li>
+<li>Pozíció, sebesség, irány</li>
+<li>Nagy sebességű kapcsolattal, több UE/<strong>SIM</strong>-információval (Subscriber Identity Module – előfizetői azonosító modul), programozható <strong>API</strong>-val (Application Programming Interface – alkalmazásprogramozási interfész) kombinálva</li>
+<li>Lehetséges felhasználási esetek
+<ul>
+<li>Drónok légtérbeli észlelése, monitorozása</li>
+<li>Önvezető járművek biztonsága</li>
+<li>Ipari automatizálás</li>
+<li>Immerzív alkalmazások, XR</li>
+<li>A kommunikáció javítása, például a jelet blokkoló objektumok követésével, a rádiós környezet optimalizálásával</li>
+<li>Autonóm vészhelyzet-kezelés</li>
+<li>Energiaoptimalizálás</li>
+</ul>
+</li>
+</ul>
+<h2 id="edge-computing-peremszámítás">Edge computing (peremszámítás)</h2>
+<p><strong>Fő célok:</strong></p>
+<ul>
+<li>Az eszközök tehermentesítése</li>
+<li>A késleltetés csökkentése a nagy számítási igényű műveletek közelebb hozásával</li>
+</ul>
+<p><em>(Ábra: eszközök – RAN – Core (UPF, UPF) – külső felhő (alkalmazásszerver); az edge computing itt, a külső felhő helyett)</em></p>
+<p>Az edge computing a következőkre is használható:</p>
+<ul>
+<li><strong>AI mint platform</strong> (AI as a Platform): AI-funkciójú alkalmazások támogatása (modellépítés, életciklus, kollektív adatmenedzsment)</li>
+<li><strong>Platform masszív digitális ikrekhez</strong> (digital twins): adatgyűjtő, -kezelő és modellező alkalmazások támogatása (pl. ipari alkalmazás)</li>
+</ul>
+<h2 id="példa-kevert-valóság-immerzív-kommunikáció">Példa: kevert valóság (immerzív kommunikáció)</h2>
+<p><em>(Ábrás dia, szöveges tartalom nélkül)</em></p>
+<h2 id="ai-és-kommunikáció-a-6g-ai-natív-lesz">AI és kommunikáció (a 6G AI-natív lesz)</h2>
+<ul>
+<li>Az AI a hálózat és a hálózatüzemeltetés része (nem csupán kiegészítő, offline optimalizálás)</li>
+<li>AI-modellek életciklus-menedzsmentje tartományokon átívelően</li>
+<li>AI-natív hálózati funkciók, amelyek kezelik:
+<ul>
+<li>A rádiós L1, L2, L3 funkciókat (L1/L3 – 1./3. réteg; sugárformálás (beam forming), energiahatékonyság)</li>
+<li>Kapcsolatot, szolgáltatásminőséget, szemantikus kommunikációt, csalásfelderítést</li>
+<li>Menedzsmentet, konfigurációt (pl. szándékalapú)</li>
+</ul>
+</li>
+<li><strong>AI mint platform (AIaaP</strong> – AI as a Platform) a mobilhálózat AI-t támogató felhasználói/alkalmazásai számára: AI-modell életciklus, tanítás, futtatás</li>
+</ul>
+<h2 id="szándékalapú-menedzsment-intent-based-management-–-sa-cm">Szándékalapú menedzsment (Intent-based management – SA, CM)</h2>
+<p><em>(Ábra: tudássík (Knowledge plane): dokumentumok (Docs), előzmények (History), <strong>LLM</strong> (Large Language Model – nagy nyelvi modell), tudásgráf (Knowledge graph), ML-modellek, digitális ikrek; hálózati adatok (Network data); 1. és 2. konfiguráció (Configurations #1, #2))</em></p>
+<h2 id="digitális-ikrek-a-hálózatmenedzsmentben-ca-sa-mda">Digitális ikrek a hálózatmenedzsmentben (CA, SA, MDA)</h2>
+<p>(<strong>CA</strong> – feltehetően Closed-loop Automation, zárt hurkú automatizálás; a forrás nem oldja fel)</p>
+<p><em>(Ábrás dia, szöveges tartalom nélkül)</em></p>
+<h2 id="tipikus-6g-felhasználási-esetek">Tipikus 6G felhasználási esetek</h2>
+<ul>
+<li>Kevert valóság, XR/VR, immerzív alkalmazások</li>
+<li>Masszív IoT: környezeti szenzorok, mezőgazdaság, okosváros</li>
+<li>Globális kapcsolódás, átadás különböző hálózattípusok között (különösen műholdhálózatok, műholdakban elhelyezett bázisállomások)</li>
+<li>Autonóm mobilitás, okos közlekedés, közlekedésbiztonság, okosváros</li>
+<li>Új típusú kommunikáció: holografikus hívások, szemantikus kommunikáció</li>
+<li>Kritikus szolgáltatások, vészhelyzet (pl. drónok, megfelelő csapatok, felszerelések automatikus kiküldése)</li>
+<li>Automatikus hálózat-helyreállítás katasztrófahelyzetekben</li>
+<li>A kapcsolódáson túl
+<ul>
+<li>API-ként az alkalmazásoknak kínált platformszolgáltatás, az érzékelési és pozícióadatokra építve</li>
+<li>Edge computing (a végberendezések tehermentesítése, az alkalmazásszerver-számítás közelebb hozása)</li>
+<li>Masszív digitális ikrek mint platform: adatgyűjtő, -kezelő és modellező alkalmazások támogatása (pl. ipari alkalmazás)</li>
+<li>AI mint platform: AI-funkciójú alkalmazások támogatása (modellépítés, életciklus, kollektív adatmenedzsment)</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1 id="összefoglalás">Összefoglalás</h1>
+<ul>
+<li>A mobiltávközlés innovatív, gyorsan változó világ: okos emberekre van szükség</li>
+<li>A mobilhálózatok legújabb trendjei
+<ul>
+<li>Felhő-natív rendszerek</li>
+<li>Valós idejű adatfeldolgozás, fejlett analitikai funkciók (egyre több ML)</li>
+<li>A QoS mellett a QoE-re való összpontosítás</li>
+<li>Automatizálás, zárt hurkú menedzsmentfunkciók</li>
+<li>Több (testre szabott) interakció a hálózattal (API-k)</li>
+<li>Hálózat mint platform, hálózat mint szolgáltatás, digitális ikrek, edge computing (<strong>ECaaP</strong> – Edge Computing as a Platform, peremszámítás mint platform; <strong>AIaaS</strong> – AI as a Service, AI mint szolgáltatás; <strong>DTaaS</strong> – Digital Twin as a Service, digitális iker mint szolgáltatás; …)</li>
+<li>AI és AI (LLM, ML, …) a hálózati funkciókban, a hálózatmenedzsmentben és az alkalmazásokban</li>
+</ul>
+</li>
+</ul>
+</body>
+</html>

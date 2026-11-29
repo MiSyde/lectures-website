@@ -180,6 +180,10 @@ button:focus-visible {
   border-radius: 2px;
 }
 
+.centerdiv {
+text-align:center;
+}
+
 @media (max-width: 600px) {
   :root { --font-size: 18px; }
 }
