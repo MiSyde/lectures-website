@@ -1,0 +1,1503 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Képfeldolg ZH</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<h1 id="képfeldolgozás-–-zh-felkészítő-ellenőrző-kérdések-2026">Képfeldolgozás – ZH felkészítő (Ellenőrző kérdések 2026)</h1>
+<blockquote>
+<p><strong>Jelölések</strong></p>
+<ul>
+<li>📘 = a válasz fő tartalma szerepel a diasorban.</li>
+<li>🧠 = a téma <strong>nincs (vagy csak képként / részben van) a diasorban</strong>; ezt általános szakmai tudásból egészítettem ki.</li>
+</ul>
+<p>A ZH-ra vonatkozó tipp a diasorból (13. hét): lesznek <strong>rövid, 0,5–1 pontos kérdések</strong> és <strong>összetettebb alkalmazási feladatok</strong>. Ezek mintái a fájl végén találhatók.</p>
+</blockquote>
+<h2 id="tartalom">Tartalom</h2>
+<ol>
+<li><a href="#1-alapok-emberi-l%C3%A1t%C3%A1s-t%C3%A9r%C3%A9rz%C3%A9kel%C3%A9s-f%C3%A9nytechnika">Alapok, emberi látás, térérzékelés (1–14)</a></li>
+<li><a href="#2-geometria-k%C3%B3dol%C3%A1s-topol%C3%B3gia">Geometria, kódolás, topológia (15–21)</a></li>
+<li><a href="#3-fourier-mintav%C3%A9telez%C3%A9s-hisztogram-sz%C5%B1r%C3%A9s">Fourier, mintavétel, hisztogram, szűrés (22–37)</a></li>
+<li><a href="#4-szegment%C3%A1l%C3%A1s-%C3%A9lkeres%C3%A9s-hough">Szegmentálás, élkeresés, Hough (38–49)</a></li>
+<li><a href="#5-mozg%C3%A1s-optical-flow-sztereo">Mozgás, optical flow, sztereo (50–59)</a></li>
+<li><a href="#6-morfol%C3%B3gia">Morfológia (60–67)</a></li>
+<li><a href="#7-m%C3%A9ly-tanul%C3%A1s">Mély tanulás (68–79)</a></li>
+<li><a href="#8-f%C3%BCggel%C3%A9k">Függelék: orvosi képalkotás, űrtávérzékelés, ZH-minták</a></li>
+</ol>
+<hr>
+<h1 id="alapok-emberi-látás-térérzékelés-fénytechnika">1. Alapok, emberi látás, térérzékelés, fénytechnika</h1>
+<h2 id="ismertesse-a-számítógépes-képfeldolgozás-lépéseit.-📘">1. Ismertesse a számítógépes képfeldolgozás lépéseit. 📘</h2>
+<p>A lánc, középen a <strong>tudásbázissal</strong>:</p>
+<ol>
+<li><strong>Szenzor, képbevitel</strong> – a fizikai jelenség (fény, ultrahang, röntgen…) mérése, mintavételezés és kvantálás, digitális kép előállítása.</li>
+<li><strong>Előfeldolgozás</strong> – zajszűrés, kontraszt- és intenzitás-korrekció, hisztogramkiegyenlítés, shading-korrekció.</li>
+<li><strong>Szegmentálás</strong> – a kép felosztása régiókra / objektumokra (küszöbözés, régiónövesztés, élkeresés…).</li>
+<li><strong>Lényegkiemelés</strong> – az objektumok jellemzőinek (alak, méret, textúra, szín, geometriai jellemzők) kinyerése.</li>
+<li><strong>Felismerés és interpretáció</strong> – a tulajdonságtér feldolgozása (valószínűségi, determinisztikus, fuzzy, neurális módszerek).</li>
+<li><strong>Döntés / kimenet.</strong></li>
+</ol>
+<p>Két célt különböztetünk meg:</p>
+<ul>
+<li><strong>ember számára történő megjelenítés</strong> → a képet az emberi látás tulajdonságaihoz optimalizáljuk;</li>
+<li><strong>automatikus kiértékelés</strong> → lényegkiemelés, majd döntés.</li>
+</ul>
+<p>Egyszerű példa: gépelt szöveg „nézése” (szkenner, az eredmény egy pixelhalmaz) és „látása” (OCR, az eredmény string/ASCII).</p>
+<h2 id="mi-a-lényegkiemelés-📘🧠">2. Mi a lényegkiemelés? 📘/🧠</h2>
+<p>A <strong>lényegkiemelés</strong> a szegmentálás utáni lépés. Célja, hogy a szegmentált régiókból / objektumokból a <strong>döntéshez szükséges, jellemző információkat</strong> (jellemzőket, tulajdonságtér-elemeket) kinyerjük. Ilyenek az alak- és méretjellemzők (terület, kerület, Euler-szám, konvex burok, csontváz), a textúra, a szín, a spektrális jellemzők és a mozgás.</p>
+<p>A kimenet általában egy tömör <strong>jellemzővektor</strong>, amelyet a felismerés és a döntés lépése dolgoz fel.</p>
+<p>A morfológia diái szerint a lényegkiemelésre alkalmas eljárások a „képátalakítások az alakzatfelismerés könnyítésére” és „az alakzatjellemzők meghatározására” (pl. kontúr, csontváz, konvex burok).</p>
+<h2 id="milyen-tartományban-érzékeny-az-emberi-szem-milyen-kölcsönhatások-lépnek-fel-a-fény-és-az-objektumok-között-📘">3. Milyen tartományban érzékeny az emberi szem? Milyen kölcsönhatások lépnek fel a fény és az objektumok között? 📘</h2>
+<ul>
+<li>A szem az elektromágneses sugárzás <strong>400–700 nm</strong> közötti részét érzékeli (látható fény).</li>
+<li>A teljes spektrumnak ez csak egy töredéke, de az atmoszférában megjelenő sugárzás <strong>83%-a</strong> ebbe a tartományba esik, ezért jó hatásfokkal érzékeljük az információt.</li>
+<li>Más állatok mást látnak (pillangó: UV, kígyó: infravörös).</li>
+</ul>
+<p><strong>A fény és az objektum kölcsönhatásai:</strong></p>
+<ul>
+<li><strong>törés</strong>,</li>
+<li><strong>visszaverődés</strong> (szóródásos / diffúz – ez a domináns –, és tükrözéses),</li>
+<li><strong>elnyelődés</strong> (ez fűti az objektumot),</li>
+<li><strong>szóródás, elhajlás</strong>,</li>
+<li><strong>áteresztés</strong> (áttetszőség).</li>
+</ul>
+<p>Ezért a képfüggvény korlátos és szakaszonként folytonos. A tükrözéses visszaverődés miatt a dinamikatartomány nagyon nagy (10⁹…10¹²).</p>
+<h2 id="ismertesse-az-emberi-szem-felépítését-📘">4. Ismertesse az emberi szem felépítését! 📘</h2>
+<p><strong>Külső rész:</strong></p>
+<ul>
+<li><strong>Szaruhártya (cornea)</strong>: vékony, átlátszó burkolat, a szem legfontosabb fénytörő/fókuszáló eleme.</li>
+<li><strong>Sclera (ínhártya)</strong>.</li>
+<li><strong>Pupilla</strong>: a lyuk.</li>
+<li><strong>Írisz (szivárványhártya)</strong>: a fényképezőgép blendéjéhez hasonlít. Elég sötétnek kell lennie, hogy ne verjen vissza túl sok fényt (az albínóknak ezért gyenge a látása).</li>
+<li><strong>Csarnok (aqueous humor)</strong>: csarnokvízzel töltött rész a lencse előtt.</li>
+<li><strong>Szemlencse</strong>: változtatható fókusztávolságú. Távoli tárgynál a szemizmok ellazulnak és a görbület kicsi, közelinél a szemizmok megfeszülnek és a görbület nő (akkomodáció).</li>
+</ul>
+<p><strong>Belső rész:</strong></p>
+<ul>
+<li><strong>Üvegtest (vitreous humor)</strong>: zselés folyadék a lencse mögött.</li>
+<li><strong>Retina</strong>: fotoérzékeny sejtek (pálcikák és csapocskák).</li>
+<li><strong>Fovea (sárga folt)</strong>: a látómező közepének felel meg.</li>
+<li><strong>Vakfolt</strong>: az idegkivezetés helye, itt nincs fotoérzékelő.</li>
+<li><strong>Látóideg.</strong></li>
+</ul>
+<p>Miért kell lencse? A legegyszerűbb leképező a pinhole kamera, de ott a nagy blende életlen képet ad, a kicsi blende szóródást okoz és gyenge fényben használhatatlan. Ezért kell a fényt <strong>fókuszálni</strong> (szaruhártya + lencse). A lencse automatikus fókuszálása nem mindenkinél tökéletes, ezt a hibát korrigálja a szemüveg.</p>
+<h2 id="ismertesse-az-emberi-szem-fotoérzékelőinek-spektrális-érzékenységét-és-eloszlását-a-retinán-📘">5. Ismertesse az emberi szem fotoérzékelőinek spektrális érzékenységét és eloszlását a retinán! 📘</h2>
+<p><strong>Két típus:</strong> pálcikák és csapocskák (nevüket formájukról kapták).</p>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Pálcikák</th>
+<th>Csapocskák</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Érzékenység</td>
+<td>nagy, akár <strong>egyetlen foton</strong> is detektálható</td>
+<td>kisebb, gyakorlatilag soha nem telítődnek</td>
+</tr>
+<tr>
+<td>Funkció</td>
+<td>szürkeárnyalatos (intenzitás-) látás, gyenge fényben</td>
+<td>színlátás jó megvilágításnál</td>
+</tr>
+<tr>
+<td>Spektrum</td>
+<td>egy típus</td>
+<td><strong>3 típus: S, M, L</strong> (rövid, közepes, hosszú hullámhossz) → <strong>trikromát látás</strong></td>
+</tr>
+</tbody>
+</table><ul>
+<li>A csapocskák relatív spektrális érzékenységi görbéi eltérő hullámhossznál maximálisak. A gerjesztés azonos energiájú, különböző hullámhosszú fénnyel történik.</li>
+<li>A <strong>fovea szinte csak csapocskát</strong> tartalmaz, a látómező széle <strong>dominánsan pálcikát</strong>. Ennek következményei:
+<ul>
+<li>a látómező közepén jó a színérzékelés, a szélén szinte megszűnik;</li>
+<li>gyenge fényben a perifériás látás érzékenyebb (a csillagok fényesebbek, ha nem nézünk rájuk közvetlenül);</li>
+<li>éjjeli állatok látása pálcikákra épül.</li>
+</ul>
+</li>
+<li>A <strong>vakfolton</strong> nincs érzékelő; az agy kitölti (kitöltés-illúzió).</li>
+<li><strong>Adaptáció:</strong> az éjszakai/nappali fényarány akár 40 milliárd. A pupilla ezt kb. 3 milliárdosra csökkenti, a többit a pálcika–csap átkapcsolás oldja meg, ami időt vesz igénybe. Az agy nem az abszolút intenzitást, hanem a környezethez képesti <strong>különbségeket</strong> értékeli.</li>
+<li>Érdekesség: a tetrakromácia (négy csaptípus) egyes nőknél előfordulhat.</li>
+</ul>
+<h2 id="ismertesse-az-emberi-látás-kontraszt--és-síkfrekvencia-függésének-sajátosságait-📘">6. Ismertesse az emberi látás kontraszt- és síkfrekvencia-függésének sajátosságait! 📘</h2>
+<p><strong>Kontraszt:</strong></p>
+<ul>
+<li>A kontrasztérzékelés <strong>logaritmikus</strong>: azonos kontrasztérzethez azonos arány (ΔI/I) tartozik.</li>
+<li>A <strong>Weber-tört</strong> ΔI/I közel állandó; ez a kontrasztküszöb-arány.</li>
+<li>A kontrasztküszöb <strong>függ a környezeti fénytől / háttértől</strong>, az intenzitásérzékelés a környezettől függ.</li>
+<li>Hirtelen ugrásnál a kontrasztküszöb lokálisan csökken.</li>
+</ul>
+<p><strong>Síkfrekvencia (térbeli frekvencia):</strong></p>
+<ul>
+<li>A kontrasztküszöb a látható részletek nagyságától függ, és ez eltér a pálcikáknál és a csapocskáknál.</li>
+<li>Gyors változásoknál a küszöb leromlik: <strong>apró fekete-fehér pontok és csíkok összeolvadnak</strong> (pl. szürkeárnyalatos nyomtatás).</li>
+<li><strong>Lassú változást nem észlelünk, az ugrást igen.</strong></li>
+<li>A színérzékelés a lassú változásokra másképp működik: lassú színváltozás érzékelhető, a szürkeségváltozás nem.</li>
+<li><strong>A síkfrekvencia növekedése rontja a méret- és irányérzékelést.</strong></li>
+</ul>
+<p><strong>Szerkezet:</strong></p>
+<ul>
+<li>Makroszerkezet prioritásai: sima folytonosság, zártság, háttérleválasztás.</li>
+<li>Mikroszerkezet: a hasonló elemeket összekapcsoljuk (textúra).</li>
+</ul>
+<h2 id="hogyan-működik-a-színes-televízió-az-emberi-látás-milyen-tulajdonságát-használja-ki-🧠-📘-részben">7. Hogyan működik a színes televízió? Az emberi látás milyen tulajdonságát használja ki? 🧠 (+📘 részben)</h2>
+<ul>
+<li>A szem <strong>trikromát</strong> (S, M, L csapocskák), ezért bármely látható szín három független összetevővel (RGB) előállítható. A TV <strong>additív színkeveréssel</strong> működik: minden képpont három (piros, zöld, kék) szubpixelből áll, a három fényesség-vezérlés keveréke adja a színt.</li>
+<li>A kamera oldalon a színszűrők (pl. Bayer-minta) és a három csatorna a csapocskák érzékenységét utánozzák.</li>
+<li><strong>Kihasznált tulajdonságok:</strong>
+<ol>
+<li>a <strong>trikromát látás</strong> (3 alapszín elég);</li>
+<li>a <strong>kis részletek összeolvadása</strong> (térbeli integráció): a szem nem oldja fel az apró R, G, B pontokat, egyetlen színt érzékel (ld. 6. kérdés);</li>
+<li>az <strong>időbeli integráció</strong>: a ~25 Hz-es képváltás folyamatos mozgásnak látszik. Az interlace (két félkép) a sávszélességet csökkenti, a villogás pedig nem zavaró (diasor: 575 sor, két félkép, 625 sor / 40 ms);</li>
+<li>a színérzékelés kisebb felbontású a fényességnél, ezért a krominancia csökkentett sávszélességgel is átvihető.</li>
+</ol>
+</li>
+<li>A megjelenítők nemlineáris átvitelét <strong>gamma-korrekcióval</strong> kompenzáljuk (monitor ~2,5 átvitel → γ = 0,4 korrekció).</li>
+</ul>
+<h2 id="az-emberi-látás-„hibái”-az-irány-és-méret-érzékelésében.-példák.-📘">8. Az emberi látás „hibái” az irány és méret érzékelésében. Példák. 📘</h2>
+<p>A „hibák” a látórendszer feltételezéseiből (prioritásokból) adódnak:</p>
+<ul>
+<li><strong>Síkfrekvencia hatása:</strong> a térbeli frekvencia növekedése rontja a méret- és irányérzékelést.</li>
+<li><strong>Lineáris perspektíva:</strong> meghatározó a méretek érzékelésében. A dia példája: két egyforma méretű narancssárga téglalap más méretűnek látszik, ha perspektivikus környezetbe kerül.</li>
+<li><strong>Ismert tárgyméret (szemantikus hatás):</strong> „megszokott méretű” tárgyakhoz viszonyítunk; viszonyítási alap nélkül a méret nem dönthető el. Felületi textúra méretváltozása: a szabályos, ismétlődő alakzatoknál különösen domináns (Vasarely).</li>
+<li><strong>Kontraszt-/intenzitásérzékelés</strong> függ a környezettől (azonos szürke más háttéren másnak látszik).</li>
+<li><strong>Vakfolt és kitöltés:</strong> az agy kitölti a hiányzó részt.</li>
+<li><strong>Árnyalás-többértelműség:</strong> ugyanaz a kép domborulatnak vagy bemélyedésnek is látszik. Az ember a „fény felülről jön” megszokással dönt.</li>
+<li><strong>Légköri hatás:</strong> az elmosódott, kékes részletek távolabbinak tűnnek.</li>
+<li><strong>Takarás</strong> eldönti, melyik van közelebb.</li>
+</ul>
+<h2 id="ismertesse-az-emberi-térérzékelés-komponenseit-📘">9. Ismertesse az emberi térérzékelés komponenseit! 📘</h2>
+<p>A világ 3D, de a retinán csak 2D leképezés keletkezik, a mélységet vissza kell számolni. A sztereó látás nem magyarázza meg egyedül a térérzetet, mert egy szemmel is jó, sok állatnál nincs átlapolás, és a térérzetünk jobb, mint amit a szenzor analízise magyarázna.</p>
+<p>Három kategória:</p>
+<ol>
+<li><strong>Monokuláris</strong> („egy szemmel”),</li>
+<li><strong>Binokuláris</strong> („két szemmel”),</li>
+<li><strong>Extraretinális</strong> (nem a látványból, hanem a szem működéséből származó).</li>
+</ol>
+<p>(Más forrásból, pl. hallásból származó információ is hozzájárul.)</p>
+<h2 id="ismertesse-a-monokuláris-térérzékelés-elemeit-📘">10. Ismertesse a monokuláris térérzékelés elemeit! 📘</h2>
+<p>Passzív hatások: a világ elrendeződéséből következnek, ezért fényképen vagy festményen is érzékeljük őket.</p>
+<ol>
+<li><strong>Árnyalás és kontúrok</strong> (shape from shading): az árnyékok és a megvilágítás domborzatot adnak.</li>
+<li><strong>Takarás:</strong> a takaró objektum van közelebb.</li>
+<li><strong>Tárgy (elvárt) mérete / relatív nagyság:</strong> a kép mérete a tárgy méretétől és távolságától is függ; ismert méretből távolságra következtetünk.</li>
+<li><strong>Felületi textúra gradiense:</strong> a textúraelemek mérete a távolsággal változik.</li>
+<li><strong>Légköri torzítás / levegőperspektíva:</strong> a távoli tárgyak életlenek, kevésbé kontrasztosak, fakók, kékebbek (kék = távolabbi, piros = közelebbi).</li>
+<li><strong>Lineáris perspektíva:</strong> a párhuzamos egyenesek összetartanak.</li>
+<li><strong>Relatív magasság / szemmagasság:</strong> lefelé nézünk; ami a horizonthoz közelebb van a képen, az távolabbi.</li>
+<li><strong>Mozgásparallaxis</strong> (dinamikus): közeli tárgyak képe jobban mozdul el; közeledéskor a közelebbiek gyorsabban nőnek.</li>
+</ol>
+<h2 id="ismertesse-a-binokuláris-érzékelés-alapelvét-📘">11. Ismertesse a binokuláris érzékelés alapelvét! 📘</h2>
+<ul>
+<li>A két szem eltérő nézőpontból látja a jelenetet, így ugyanaz a térbeli pont a két retinán <strong>máshová vetül</strong> (binokuláris diszparitás, parallaxis).</li>
+<li>Nagyobb látószög (konvergenciaszög) = közelebbi objektum. A két szem képének szögkülönbségéből a mélység kiszámítható.</li>
+<li><strong>Korlátai:</strong> nagy távolságnál a bezárt szög csökken, így a szögkülönbség észlelése is, kis távolságkülönbségeket nem érzékelünk.</li>
+<li><strong>Megfeleltetési probléma:</strong> több lehetséges párosítás van, csak egy lehet helyes.</li>
+</ul>
+<p>(Gépi analógja: sztereó képfeldolgozás, Z = f·b/(x₁–x₂), ld. 54. kérdés.)</p>
+<h2 id="ismertesse-az-extraretinális-térérzékelés-elemeit-📘">12. Ismertesse az extraretinális térérzékelés elemeit! 📘</h2>
+<p>A szem mozgatásából, működéséből származó információk (nem a retinakép tartalmából):</p>
+<ul>
+<li><strong>Akkomodáció:</strong> a szemlencse vastagságának változása (fókuszálás). A vizsgált tárgy éles, a közelebbi és távolabbi életlen, ebből abszolút és relatív távolság is származtatható.</li>
+<li><strong>Konvergencia:</strong> a két szemtengely által bezárt szög változása.</li>
+<li>(A diák ide sorolják még a szemmagasságot, azaz a lefelé nézés szögét, valamint a szemmozgásból adódó dinamikus hatásokat.)</li>
+</ul>
+<h2 id="fényáram-fényerősség-fénysűrűség-megvilágítás-mértékegységei.-nagyságrendek.-🧠">13. Fényáram, fényerősség, fénysűrűség, megvilágítás mértékegységei. Nagyságrendek. 🧠</h2>
+
+<table>
+<thead>
+<tr>
+<th>Mennyiség</th>
+<th>Jel</th>
+<th>Mértékegység</th>
+<th>Jelentés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fényáram</strong></td>
+<td>Φ</td>
+<td><strong>lumen (lm)</strong></td>
+<td>a forrás által kibocsátott, szemre értékelt fényteljesítmény</td>
+</tr>
+<tr>
+<td><strong>Fényerősség</strong></td>
+<td>I</td>
+<td><strong>kandela (cd) = lm/sr</strong></td>
+<td>térszögegységre jutó fényáram, irányfüggő</td>
+</tr>
+<tr>
+<td><strong>Megvilágítás</strong></td>
+<td>E</td>
+<td><strong>lux (lx) = lm/m²</strong></td>
+<td>a felület egységnyi területére eső fényáram</td>
+</tr>
+<tr>
+<td><strong>Fénysűrűség</strong></td>
+<td>L</td>
+<td><strong>cd/m² (nit)</strong></td>
+<td>egységnyi látszólagos felületű kibocsátó/visszaverő felület fényerőssége; ezt „látjuk” fényességként</td>
+</tr>
+</tbody>
+</table><p>Összefüggések: I = dΦ/dΩ; E = dΦ/dA (pontforrásra E = I·cosα/r²); L = I/(A·cosθ). Lambert-felületre L = ρ·E/π.</p>
+<p><strong>Nagyságrendek (hozzávetőleges):</strong></p>
+<ul>
+<li>fényerősség: gyertya ≈ 1 cd;</li>
+<li>fényáram: 100 W-os izzó ≈ 1300–1500 lm; LED-izzó (kb. 10 W) ≈ 800 lm;</li>
+<li>megvilágítás: telihold ~0,1–0,3 lx; utcai világítás ~10 lx; lakás ~100–200 lx; iroda ~500 lx; borult nappal ~10³–10⁴ lx; napfény ~10⁵ lx;</li>
+<li>fénysűrűség: monitor/TV ~100–500 cd/m²; fehér papír szobában ~100 cd/m²; Nap ~1,6·10⁹ cd/m²;</li>
+<li>az éjszakai/nappali arány akár 4·10¹⁰, a képek dinamikatartománya 10⁹…10¹².</li>
+</ul>
+<h2 id="lambert-reflexiós-törvény-és-a-diffúz-képalkotás-modellje-📘">14. Lambert reflexiós törvény és a diffúz képalkotás modellje 📘</h2>
+<p><strong>Ideális diffúz (Lambert) felület:</strong> az onnan visszavert fény intenzitása <strong>minden irányban állandó</strong>.</p>
+<p>Lambert-koszinusztörvény:</p>
+<pre><code>I = ρ · (n · s)
+
+n = (f_x, f_y, −1) / √(f_x² + f_y² + 1)     ← a z = f(x,y) felület normálisa
+s = (s_x, s_y, s_z)                           ← a beeső fény iránya
+ρ = a felület reflexiós együtthatója
+</code></pre>
+<p>Tehát:</p>
+<pre><code>I = ρ · (s_x·f_x + s_y·f_y − s_z) / √(f_x² + f_y² + 1)
+</code></pre>
+<ul>
+<li>Az intenzitás a <strong>felületi normális és a fény iránya által bezárt szög koszinuszával arányos</strong>.</li>
+<li>A Lambert-modell szerint készülő intenzitásképek valójában az objektum alakját leíró <strong>függvény deriváltjaként</strong> értelmezhetők (távolságfüggvény deriváltja = számított fényesség).</li>
+<li><strong>Kétértelműség:</strong> az integrálással visszaszámolt felület nem egyértelmű; lehet konvex és konkáv is, mert a normálvektor előjele „elveszik”. A görbület egyértelmű meghatározásához kiegészítő információ kell (az ember: „a fény felülről jön”).</li>
+<li>A képfüggvény: f(x,y) = i(x,y)·r(x,y) (megvilágítás × reflexió).</li>
+<li>A grafikában a legegyszerűbb renderelési modell a diffúz reflexiós modell. Az abszolút távolságot csak a takarás alapján érzékeljük; az áttetszőség és tükröződés szintén segít.</li>
+</ul>
+<hr>
+<h1 id="geometria-kódolás-topológia">2. Geometria, kódolás, topológia</h1>
+<blockquote>
+<p>Ennek a blokknak a témái (15–21) a diasorban <strong>nem szerepelnek szöveges formában</strong>, ezért 🧠: általános tudásból, a szokásos ZH-s elvárásoknak megfelelően.</p>
+</blockquote>
+<h2 id="homogén-koordinátás-transzformáció-alapmátrixai-🧠">15. Homogén koordinátás transzformáció alapmátrixai 🧠</h2>
+<p>Egy pont (x, y, z) homogén alakja <strong>[x y z 1]ᵀ</strong>. A homogén koordináták előnye, hogy az <strong>eltolás is mátrixszorzás</strong>, így a transzformációk egyszerű mátrixszorzással összefűzhetők (a sorrend számít!).</p>
+<pre><code>Eltolás T(tx,ty,tz):       Skálázás S(sx,sy,sz):
+| 1 0 0 tx |               | sx 0  0  0 |
+| 0 1 0 ty |               | 0  sy 0  0 |
+| 0 0 1 tz |               | 0  0  sz 0 |
+| 0 0 0 1  |               | 0  0  0  1 |
+
+Forgatás z körül (θ):      Forgatás x körül (θ):      Forgatás y körül (θ):
+| cosθ −sinθ 0 0 |         | 1 0     0      0 |      | cosθ  0 sinθ 0 |
+| sinθ  cosθ 0 0 |         | 0 cosθ −sinθ   0 |      | 0     1 0    0 |
+| 0     0    1 0 |         | 0 sinθ  cosθ   0 |      | −sinθ 0 cosθ 0 |
+| 0     0    0 1 |         | 0 0     0      1 |      | 0     0 0    1 |
+</code></pre>
+<ul>
+<li>Az inverz: T(−t), S(1/s), R(−θ) = Rᵀ.</li>
+<li>2D-ben ugyanez 3×3-as mátrixokkal.</li>
+<li>Összetett transzformáció: P’ = M_n·…·M_2·M_1·P.</li>
+<li>Szintén alapmátrix a nyírás (shear) és a perspektív vetítés (ld. 16. kérdés).</li>
+</ul>
+<h2 id="perspektív-transzformáció-homogén-koordinátás-leírása-🧠-📘-a-képlet">16. Perspektív transzformáció homogén koordinátás leírása 🧠 (+📘 a képlet)</h2>
+<p>A diasor: kameratengely a z, a képsík a fókusztávolságra, a leképzés (X,Y,Z) → (x,y):</p>
+<pre><code>x = f · X / Z       y = f · Y / Z
+</code></pre>
+<p>Ez nemlineáris (Z-vel osztunk), de homogén koordinátákban <strong>lineáris mátrixszorzás + osztás az utolsó koordinátával</strong>:</p>
+<pre><code>| x' |   | 1 0 0   0 |   | X |
+| y' | = | 0 1 0   0 | · | Y |       w = Z/f
+| z' |   | 0 0 1   0 |   | Z |
+| w  |   | 0 0 1/f 0 |   | 1 |
+
+x = x'/w = f·X/Z,   y = y'/w = f·Y/Z,   z'/w = f
+</code></pre>
+<ul>
+<li><strong>A távolságinformáció elvész</strong> (a z-koordináta konstans f lesz, egy képpontba egy egész sugár képződik le). Ezért kell sztereó, mozgás vagy más forrás a mélységhez.</li>
+<li>A párhuzamos egyenesek a végtelenben metszik egymást (eltűnési pont), ez adja a lineáris perspektívát.</li>
+</ul>
+<h2 id="pin-hole-kamera-modell-homogén-koordinátás-modellje-🧠">17. Pin-hole kamera modell homogén koordinátás modellje 🧠</h2>
+<p>A lyukkamera: minden világpont a vetítési középponton (lyuk) keresztül vetül a képsíkra. Homogén koordinátákban:</p>
+<pre><code>        | u |                       | X |
+    s · | v |  =  K · [ R | t ] ·   | Y |
+        | 1 |                       | Z |
+                                    | 1 |
+
+K = | fx  γ   cx |      ← belső (intrinsic) paraméterek
+    | 0   fy  cy |
+    | 0   0   1  |
+</code></pre>
+<ul>
+<li><strong>Külső (extrinsic) paraméterek:</strong> R (3×3 forgatás), t (eltolás), a világ- és kamerakoordináta-rendszer viszonya. A diasor szerint a sztereórendszernél a két kamera relatív helyzete R és T.</li>
+<li><strong>Belső (intrinsic) paraméterek:</strong> fókusztávolság (fx, fy pixelben), képközéppont (cx, cy), képarány, ferdeség γ.</li>
+<li>Együtt a 3×4-es <strong>vetítési mátrix</strong> P = K[R|t], 11 szabad paraméterrel. s = Z a skálatényező, az a „vesztett” mélység.</li>
+<li>Egyszerű esetben (R = I, t = 0, γ = 0, fx = fy = f, cx = cy = 0) visszakapjuk a 16. kérdés képletét.</li>
+<li>A pinhole-modell a valódi lencsék torzítását (radiális, tangenciális) nem tartalmazza, azt külön korrigálni kell.</li>
+</ul>
+<h2 id="mi-a-futáshossz-kódolás-hogyan-határozható-meg-a-vízszintes-függőleges-és-diagonális-vetület-a-futáshossz-kódolt-képből-🧠">18. Mi a futáshossz kódolás? Hogyan határozható meg a vízszintes, függőleges és diagonális vetület a futáshossz-kódolt képből? 🧠</h2>
+<p><strong>Futáshossz-kódolás (Run-Length Encoding, RLE):</strong> a bináris (vagy kevés szintű) kép soronként az azonos értékű pixelek egymás utáni sorozatait (futásait) tárolja, pl. <strong>(sor, kezdőoszlop, hossz)</strong> vagy (érték, hossz) formában. Veszteségmentes, tömör, ha a kép nagy homogén foltokból áll.</p>
+<p>Példa: a <code>0001111001</code> sor → <code>(3 db 0), (4 db 1), (2 db 0), (1 db 1)</code>; az objektumfutások: (kezdet 3, hossz 4), (kezdet 9, hossz 1).</p>
+<p><strong>Vetületek a kódolt képből (kitömörítés nélkül):</strong></p>
+<ul>
+<li><strong>Vízszintes vetület</strong> (soronként az objektumpixelek száma): <code>P_h(y) = Σ az adott sor futásainak hosszai</code>. Futásonként egy összeadás.</li>
+<li><strong>Függőleges vetület</strong> (oszloponként): minden (y, x₁, hossz L) futás az x₁ … x₁+L−1 oszlopoknak +1-et ad. Hatékonyan differenciatömbbel: <code>D[x₁] += 1; D[x₁+L] −= 1</code>, a végén kumulatív összeg adja <code>P_v(x)</code>-et.</li>
+<li><strong>Diagonális vetület:</strong> a pixel (x, y) az <code>d = x − y</code> (főátló irányú vetület) vagy <code>d = x + y</code> (mellékátló) indexű vödörbe tartozik. Egy futás (y, x₁…x₂) a <code>d = x₁−y … x₂−y</code> egymás utáni vödrökhöz ad +1-et (differenciatömbbel ez is O(1) futásonként).</li>
+</ul>
+<p>Előny: a vetületszámítás költsége a futások számával arányos, nem a pixelekével.</p>
+<h2 id="diszkrét-térben-szomszédság-definíciók-🧠">19. Diszkrét térben szomszédság definíciók 🧠</h2>
+<p>Egy (x, y) pixel szomszédai:</p>
+<ul>
+<li><strong>4-szomszédság N₄§:</strong> a vízszintes és függőleges szomszédok (x±1, y), (x, y±1).</li>
+<li><strong>Diagonális szomszédság N_D§:</strong> (x±1, y±1).</li>
+<li><strong>8-szomszédság N₈§ = N₄§ ∪ N_D§.</strong></li>
+<li><strong>m-szomszédság (vegyes):</strong> q az N₄§-ben van, vagy q ∈ N_D§ és N₄§ ∩ N₄(q) nem tartalmaz objektumpixelt. Ez kiküszöböli a 8-szomszédság többszörös útjait.</li>
+</ul>
+<p>Összefüggőség: két pixel <strong>4- (8-)összefüggő</strong>, ha létezik köztük csupa objektumpixelből álló, 4- (8-)szomszédos pixelekből álló út.</p>
+<p><strong>Topológiai paradoxon:</strong> ha az objektumra és a háttérre is 8-összefüggőséget (vagy mindkettőre 4-et) használunk, a Jordan-tétel nem teljesül (egy átlós „kereszt” egyszerre köti össze és választja el a részeket). Ezért <strong>4–8 vagy 8–4 párosítást</strong> használunk (objektum 8-, háttér 4-összefüggő, vagy fordítva). A régiónövesztésnél is el kell dönteni, milyen szomszédsági fokot használunk (diasor: 4- vagy 8-szomszédság).</p>
+<h2 id="ismertessen-algoritmust-a-komponensek-megszámlálására-🧠">20. Ismertessen algoritmust a komponensek megszámlálására 🧠</h2>
+<p><strong>Összefüggő komponens címkézés, kétmenetes algoritmus</strong> (8- vagy 4-szomszédság):</p>
+<ol>
+<li><strong>1. menet (soronként, balról jobbra):</strong> minden objektumpixelnél nézzük a már bejárt szomszédokat (4-szomszédságnál bal és felső; 8-nál ezen kívül a két felső átlós).
+<ul>
+<li>Ha egyiknek sincs címkéje → <strong>új címke</strong>.</li>
+<li>Ha van → a legkisebb címkét kapja; ha több eltérő címke is van, az <strong>ekvivalenciát</strong> feljegyezzük (union–find vagy ekvivalencia-tábla).</li>
+</ul>
+</li>
+<li><strong>Ekvivalencia-osztályok feloldása.</strong></li>
+<li><strong>2. menet:</strong> minden pixel címkéjét az osztály reprezentánsára cseréljük.</li>
+<li>A <strong>komponensek száma = az ekvivalencia-osztályok száma</strong>.</li>
+</ol>
+<p><strong>Alternatíva (kitöltéses / BFS-DFS):</strong> soronként keressük az első még címkézetlen objektumpixelt, számláló++, majd flood-fill-lel (verem vagy sor) bejárjuk a vele összefüggő pixeleket és megjelöljük őket. Ez ugyanaz az ötlet, mint a <strong>régiónövesztés</strong> (diasor), vagy a <strong>morfológiai kapcsolódó komponens algoritmus</strong>: <code>X_k = (X_{k−1} ⊕ B) ∩ A</code>, amíg X_k = X_{k−1}.</p>
+<h2 id="euler-szám-definíciója.-algoritmus-az-euler-szám-meghatározására-🧠">21. Euler szám definíciója. Algoritmus az Euler szám meghatározására 🧠</h2>
+<p><strong>Definíció:</strong> <code>E = C − H</code></p>
+<ul>
+<li>C: összefüggő komponensek (objektumok) száma,</li>
+<li>H: lyukak (a komponensekben lévő háttérrégiók) száma.</li>
+</ul>
+<p>Topológiai invariáns: eltolásra, forgatásra, skálázásra nem változik. Példák: „0” → E = 0, „8” → E = −1, „A” → E = 0, „B” → −1, „I” → 1.</p>
+<p><strong>Algoritmus 1 (komponensszámlálással):</strong></p>
+<ol>
+<li>Számoljuk meg az objektum komponenseit © 8-összefüggőséggel.</li>
+<li>Számoljuk meg a háttér komponenseit 4-összefüggőséggel (ide soroljuk a kép szélét körülvevő keretet). A lyukak száma H = (háttérkomponensek) − 1 (a külső háttér nem lyuk).</li>
+<li>E = C − H.</li>
+</ol>
+<p><strong>Algoritmus 2 (helyi bit-quad / Gray-féle számolás, egyetlen menet):</strong> a képet 2×2-es ablakokkal pásztázva megszámoljuk:</p>
+<ul>
+<li>Q₁: pontosan 1 objektumpixelt tartalmazó ablakok,</li>
+<li>Q₃: pontosan 3 objektumpixelt tartalmazó ablakok,</li>
+<li>Q_D: átlós mintázatú ablakok (két ellentétes sarok objektum).</li>
+</ul>
+<pre><code>8-összefüggőség:  E = (Q₁ − Q₃ + 2·Q_D) / 4
+4-összefüggőség:  E = (Q₁ − Q₃ − 2·Q_D) / 4
+</code></pre>
+<hr>
+<h1 id="fourier-mintavételezés-hisztogram-szűrés">3. Fourier, mintavételezés, hisztogram, szűrés</h1>
+<h2 id="egy--és-kétváltozós-fourier-transzformáció-definíciója-📘">22. Egy- és kétváltozós Fourier-transzformáció definíciója 📘</h2>
+<p><strong>Egyváltozós</strong> (f(x) valós változójú, folytonos függvény):</p>
+<pre><code>F(u) = ℱ{f(x)} = ∫_{−∞}^{+∞} f(x) · e^{−j2πux} dx
+f(x) = ℱ⁻¹{F(u)} = ∫_{−∞}^{+∞} F(u) · e^{+j2πux} du
+</code></pre>
+<p>Az inverz létezik, ha f(x) folytonos és abszolút integrálható, és F(u) integrálható.</p>
+<p><strong>Kétváltozós:</strong></p>
+<pre><code>F(u,v) = ∬ f(x,y) · e^{−j2π(ux+vy)} dx dy
+f(x,y) = ∬ F(u,v) · e^{+j2π(ux+vy)} du dv
+</code></pre>
+<p><strong>Jellemzők</strong> (F általában komplex: F = R + jI):</p>
+<ul>
+<li><strong>Amplitúdóspektrum:</strong> |F(u,v)| = √(R² + I²)</li>
+<li><strong>Fázis:</strong> φ(u,v) = arctan(I/R)</li>
+<li><strong>Teljesítménysűrűség:</strong> P(u,v) = |F(u,v)|²</li>
+</ul>
+<p>Az e^{−j2πux} = cos(2πux) − j·sin(2πux), tehát a transzformáció a függvény szinuszos és koszinuszos összetevőit adja meg (u: frekvencia, gyakran ω = 2πu).</p>
+<p><strong>Diszkrét (DFT) alak</strong> (M×N kép):</p>
+<pre><code>F(u,v) = (1/MN) ΣΣ f(x,y) · e^{−j2π(ux/M + vy/N)}
+</code></pre>
+<p>Fontos DFT-tulajdonságok: szétválaszthatóság (1D DFT-kkel számolható), eltolás, <strong>periodicitás</strong> (N szerint), konjugált szimmetria valós képnél, elforgatás (a kép elforgatása a spektrumot is ugyanannyival forgatja), konvolúciótétel. A DC-komponens a legnagyobb energiájú, ezért a spektrumot logaritmikusan jelenítjük meg.</p>
+<h2 id="határozza-meg-az-fx--a·1t-−-1t−t-függvény-fourier-transzformáltját-📘">23. Határozza meg az f(x) = A·(1(t) − 1(t−T)) függvény Fourier-transzformáltját 📘</h2>
+<p>Az f téglaimpulzus: értéke A a [0, T] intervallumon, egyébként 0.</p>
+<pre><code>F(u) = ∫₀ᵀ A · e^{−j2πux} dx
+     = A · [ e^{−j2πux} / (−j2πu) ]₀ᵀ
+     = A · (1 − e^{−j2πuT}) / (j2πu)
+     = A · e^{−jπuT} · (e^{jπuT} − e^{−jπuT}) / (j2πu)
+     = A · e^{−jπuT} · sin(πuT) / (πu)
+</code></pre>
+<p>Tehát:</p>
+<pre><code>F(u) = A·T · [ sin(πuT) / (πuT) ] · e^{−jπuT}
+</code></pre>
+<ul>
+<li><strong>Amplitúdó:</strong> |F(u)| = A·T·|sinc(uT)|, zérushelyek u = k/T (k ≠ 0).</li>
+<li><strong>Fázis:</strong> −πuT (az eltolás miatt lineáris fázis), plusz 180° ugrások a sinc előjelváltásainál.</li>
+<li>F(0) = A·T, ez a függvény alatti terület (DC-komponens).</li>
+<li>Minél keskenyebb az impulzus (kisebb T), annál szélesebb a spektrum.</li>
+<li>A diasor kétváltozós példája: téglalap A·XY·sinc(πuX)·sinc(πvY)-szerű; a kétváltozós spektrum a két egyváltozós szorzata.</li>
+</ul>
+<h2 id="képfüggvények-matematikai-tulajdonságai-logikai-bizonyítással-integrálhatóság-folytonosság-📘">24. Képfüggvények matematikai tulajdonságai (logikai bizonyítással: integrálhatóság, folytonosság) 📘</h2>
+<p><strong>Állítás:</strong> az f(x,y) képfüggvény <strong>korlátos, szakaszonként folytonos, így abszolút integrálható</strong>, ezért Fourier-transzformáltja létezik.</p>
+<p><strong>Gondolatmenet:</strong></p>
+<ol>
+<li>A besugárzó energia („fény”) <strong>biztosan véges</strong>.</li>
+<li>Az objektummal való kölcsönhatások (elnyelődés, szóródásos visszaverődés, tükrözéses visszaverődés, áteresztés) mind csak <strong>csökkenthetik</strong> vagy irányíthatják az energiát. Elnyelődés: ha az energia nem lenne véges, az objektum elgőzölögne. Így a visszavert fény által alkotott f(x,y) függvény <strong>korlátos</strong>: 0 ≤ f(x,y) ≤ M.</li>
+<li>Az objektumok felülete szakaszokból áll, az anyag-, illetve geometriai határokon ugrás lehet, egyébként a reflexió és a megvilágítás folytonos → f(x,y) <strong>szakaszonként folytonos</strong> (véges sok szakadás, melyek elsőfajúak).</li>
+<li>A kép véges kiterjedésű (a szenzor véges területet lát): f a képtéren kívül 0.</li>
+<li>Korlátos és véges tartományon szakaszonként folytonos függvény integrálható, így ∬ |f(x,y)| dx dy ≤ M·(képterület) &lt; ∞, azaz <strong>abszolút integrálható</strong>.</li>
+<li>Abszolút integrálható függvény Fourier-integrálja konvergál → <strong>F(u,v) létezik.</strong></li>
+</ol>
+<p>Következmény: a képekre alkalmazhatók a frekvenciatartománybeli módszerek (szűrés, mintavételezési tétel stb.). A nagy dinamikatartomány (10⁹…10¹²) a tükrözéses visszaverődésből ered.</p>
+<h2 id="kétváltozós-matematikai-mintavételezés-leírása-📘">25. Kétváltozós matematikai mintavételezés leírása 📘</h2>
+<ul>
+<li>A mintavételezés <strong>2D impulzusfüggvények (Dirac-delta) sorozatával</strong> történik; a kiválasztó tulajdonság:</li>
+</ul>
+<pre><code>∬ f(x,y)·δ(x−x₀, y−y₀) dx dy = f(x₀, y₀)
+</code></pre>
+<ul>
+<li>A 2D mintavevő függvény s(x,y) (Dirac-fésű) impulzussorozat, <strong>Δx</strong> távolságban ismétlődik x irányban és <strong>Δy</strong> távolságban y irányban.</li>
+<li>A mintavett jel: f_s(x,y) = f(x,y)·s(x,y). Spektruma: <strong>S(u,v) ∗ F(u,v)</strong>, azaz F(u,v) <strong>periodikusan ismétlődik</strong> 1/Δx és 1/Δy távolságban.</li>
+<li>Ha f <strong>sávkorlátos</strong> (F(u,v) egy véges R sugarú tartományon kívül eltűnik) és a mintavételi frekvencia elég nagy, az ismétlődő spektrumok nem fedik át egymást.</li>
+<li><strong>Visszaállítás:</strong> ideális 2D aluláteresztő szűrővel (ablakfüggvény): G(u,v) = 1, ha √(u²+v²) ≤ R, különben 0. A visszaállított jel f(x,y) = ℱ⁻¹{G(u,v)·[S(u,v)∗F(u,v)]}.</li>
+<li>Feltétel: 1/Δx &gt; 2u_max és 1/Δy &gt; 2v_max (Shannon, lásd 26. kérdés).</li>
+<li><strong>Nem sávkorlátos jel:</strong> a spektrumok átlapolódnak (aliasing); a mintákból visszaállított jel sávkorlátos lesz, a sávkorlát a mintavételi frekvenciától függ (nagyobb mintavételi frekvencia → nagyobb sávkorlát).</li>
+<li><strong>Gyakorlati realizáció:</strong> az ideális aluláteresztő szűrő a D/A konverterrel közelíthető: a nulladrendű tartószerv az aktuális minta értékét tartja a következő mintáig. Átviteli függvénye W(s) = (1 − e^{−sT})/(sT), amplitúdókarakterisztikája sin(X)/X alakú, így az ismétlődő spektrumcsomagokból többet is átenged, csillapítva.</li>
+</ul>
+<h2 id="shannon-mintavételi-törvények-📘">26. Shannon mintavételi törvények 📘</h2>
+<p>Legyen f(x) olyan, hogy a spektrumában nincs w_h-nál nagyobb frekvenciakomponens (<strong>sávkorlátos jel</strong>).</p>
+<ol>
+<li><strong>Mintavételezési tétel:</strong> matematikai mintavételezés esetén (Dirac-fésűvel) a jel <strong>maradéktalanul visszaállítható</strong> a mintasorozatából, ha a mintavételi frekvencia nagyobb, mint a sávkorlát kétszerese:</li>
+</ol>
+<pre><code>f_mintavétel &gt; 2·w_h        (Nyquist-frekvencia: f_s/2)
+</code></pre>
+<ol start="2">
+<li>
+<p><strong>Rekonstrukció:</strong> a jelet úgy állítjuk vissza a mintákból, hogy <strong>ideális aluláteresztő szűrővel</strong> szűrjük, melynek határfrekvenciája w_h. Időtartományban ez sinc-interpolációnak felel meg.</p>
+</li>
+<li>
+<p><strong>Ha nem teljesül</strong> (alulmintavételezés), a spektrumok átlapolódnak, <strong>aliasing</strong> lép fel, és az eredeti jel nem állítható vissza. Nem sávkorlátos jelet mintavételezés előtt aluláteresztő (anti-aliasing) szűrővel korlátozni kell.</p>
+</li>
+</ol>
+<p>2D-ben: Δx &lt; 1/(2u_max), Δy &lt; 1/(2v_max).</p>
+<h2 id="mi-a-hisztogram-📘">27. Mi a hisztogram? 📘</h2>
+<p>Legyen r_i egy L szürkeségi szintű kép i-edik szintje (i = 0 … L−1).</p>
+<ul>
+<li><strong>Normalizálatlan hisztogram:</strong> h(r_i) = n_i, ahol n_i az r_i szintű pixelek száma.</li>
+<li><strong>Normalizált hisztogram:</strong> p(r_i) = n_i / n, ahol n = Σ n_i az összes pixel száma.</li>
+</ul>
+<p>A normalizált hisztogram a szürkeségi szintek előfordulási valószínűsége (<strong>valószínűségi sűrűségfüggvény becslése</strong>), összege 1.</p>
+<p>A hisztogram a kép mintasorozatának statisztikai leírása, a képfeldolgozásban gyakran használt eszköz. A térbeli információt (hol van a pixel) nem tartalmazza. Használjuk kontrasztjellemzésre, küszöbválasztásra (kétmódusú hisztogram), hisztogramkiegyenlítésre, optimális kvantálásra.</p>
+<h2 id="ismertessen-hisztogram-transzformációs-eljárásokat-📘">28. Ismertessen hisztogram transzformációs eljárásokat 📘</h2>
+<p><strong>Pontszerű intenzitás-transzformáció:</strong> s = T®, a kimeneti pixel csak az ugyanazon helyen lévő bemeneti pixeltől függ. T monoton (szigorúan monoton esetén invertálható: r = T⁻¹(s)).</p>
+<p>Ha a bemenet és kimenet intenzitását valószínűségi változónak tekintjük, és T folytonos, differenciálható:</p>
+<pre><code>p_s(s) = p_r(r) · | dr/ds |
+</code></pre>
+<p><strong>Jellegzetes transzformációk:</strong></p>
+<ul>
+<li><strong>Negatív:</strong> s = L − 1 − r (pl. mammográfia).</li>
+<li><strong>Logaritmikus:</strong> s = c·log(1 + r) (nagy dinamikájú képek, pl. Fourier-spektrum megjelenítése).</li>
+<li><strong>Gamma:</strong> s = c·r^γ. γ &lt; 1 világosít (sötét részletek kiemelése, MRI), γ &gt; 1 sötétít (túl világos felvétel). Monitor gamma-korrekció: γ = 1/2,5 = 0,4.</li>
+<li><strong>Kontrasztkiemelés (kontrasztnyújtás), szakaszonként lineáris transzformáció.</strong></li>
+<li><strong>Binarizálás (küszöbözés).</strong></li>
+</ul>
+<p><strong>Hisztogramkiegyenlítés:</strong> kitüntetett transzformáció (w segédváltozóval)</p>
+<pre><code>s = T(r) = (L − 1) · ∫₀ʳ p_r(w) dw        (a CDF-fel arányos)
+</code></pre>
+<p>Leibniz-szabállyal ds/dr = (L−1)·p_r®, így</p>
+<pre><code>p_s(s) = p_r(r) · 1/(ds/dr) = 1/(L−1),   0 ≤ s ≤ L−1
+</code></pre>
+<p>azaz a kimenet <strong>egyenletes eloszlású</strong>. Ez azonos az optimális kvantálás eredményével (29. kérdés). A kiegyenlítés alkalmas a különböző fényviszonyok között készült képek összehasonlíthatóvá tételére. Diszkrét esetben s_k = (L−1)·Σ_{j≤k} p(r_j), kerekítve.</p>
+<h2 id="optimális-kvantálás-leírása-megvalósítása-📘">29. Optimális kvantálás leírása, megvalósítása 📘</h2>
+<p><strong>Kvantálás:</strong> a folytonos értékkészletű minták diszkrét értékekhez rendelése (pl. 0 ≤ r ≤ 255, 8 bit). Mindig információveszteséggel jár.</p>
+<p><strong>Jelölések:</strong> h_min ≤ h(i,j) ≤ h_max; K kvantumszint (K = 2^b); <strong>döntési szintek</strong> d_k (d₀ = h_min, d_K = h_max); <strong>rekonstrukciós szintek</strong> r_k. Ha d_{k−1} ≤ h ≤ d_k, akkor a kvantált érték r_k.</p>
+<p><strong>Négyzetes hiba:</strong></p>
+<pre><code>E = Σ_{k=1}^{K} ∫_{d_{k−1}}^{d_k} (h − r_k)² · p(h) dh
+</code></pre>
+<p><strong>Cél:</strong> adott K mellett E minimalizálása (optimális kvantálás). A deriváltak zérushelyei:</p>
+<pre><code>∂E/∂d_k = (d_k − r_k)² p(d_k) − (d_k − r_{k+1})² p(d_k) = 0   →   d_k = (r_k + r_{k+1}) / 2
+∂E/∂r_k = 2 ∫_{d_{k−1}}^{d_k} (h − r_k) p(h) dh = 0          →   r_k = ∫ h·p(h)dh / ∫ p(h)dh
+</code></pre>
+<p>(ha p(d_k) ≠ 0).</p>
+<p><strong>Eredmény:</strong></p>
+<ul>
+<li>a döntési szintek a szomszédos kvantumszintek <strong>felezőpontjában</strong> vannak;</li>
+<li>a kvantumszint a sűrűségfüggvény döntési szintek közötti szakasza alatti <strong>terület súlypontja</strong> (centroid).</li>
+</ul>
+<p><strong>Megvalósítás:</strong> a két feltétel egymásra hat, ezért <strong>iteratívan</strong> oldjuk meg (Lloyd–Max): kezdeti d_k → r_k számítása → új d_k → ismétlés a konvergenciáig. A gyakorlatban ez a nem egyenletes kvantálás ott sűrít szinteket, ahol a hisztogram sűrű. A hisztogram-kiegyenlítés ugyanerre vezet.</p>
+<h2 id="jellegzetes-szűrőfüggvények-a-tér--és-frekvenciatartományban-📘">30. Jellegzetes szűrőfüggvények a tér- és frekvenciatartományban 📘</h2>
+<p><strong>Frekvenciatartomány:</strong> a szűrés a spektrum szorzása a szűrőkarakterisztikával: G(u,v) = H(u,v)·F(u,v). D(u,v) a frekvenciasíkon az origótól mért távolság, D₀ a határfrekvencia.</p>
+
+<table>
+<thead>
+<tr>
+<th>Szűrő</th>
+<th>Aluláteresztő H(u,v)</th>
+<th>Megjegyzés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ideális</strong></td>
+<td>1, ha D ≤ D₀; 0, ha D &gt; D₀</td>
+<td>éles vágás → gyűrűzés</td>
+</tr>
+<tr>
+<td><strong>Trapéz</strong></td>
+<td>1 (D &lt; D₁); (D−D₂)/(D₁−D₂) (D₁ ≤ D ≤ D₂); 0 (D &gt; D₂)</td>
+<td>lineáris átmenet</td>
+</tr>
+<tr>
+<td><strong>Butterworth (n-ed rendű)</strong></td>
+<td>1 / (1 + (D/D₀)^{2n})</td>
+<td>n növelésével az ideálishoz közelít, kis n-nél nincs gyűrűzés</td>
+</tr>
+<tr>
+<td><strong>Gauss (exponenciális)</strong></td>
+<td>e^{−D²/(2σ²)}, σ = D₀ → e^{−D²/(2D₀²)}</td>
+<td>sima, nincs gyűrűzés</td>
+</tr>
+</tbody>
+</table><p><strong>Felüláteresztő:</strong> H_hp = 1 − H_lp (ideális, Butterworth, Gauss alakban).</p>
+<p><strong>Térbeli tartomány:</strong> a szűrő a <strong>konvolúciós ablak</strong> g(x,y) = ℱ⁻¹{H(u,v)}; a konvolúciótétel miatt f ∗ g ↔ F·G. Tipikus ablakok: átlagoló (alulátereszt), Gauss-simító, élesítő (felülátereszt), Sobel/Prewitt/Roberts, Laplace, valamint a nemlineáris medián szűrő (lásd 31–35).</p>
+<p>A frekvenciatérbeli és a térbeli módszer ekvivalens (lineáris szűrőknél), a térbeli kis ablakokra olcsóbb.</p>
+<h2 id="képtérbeli-aluláteresztő-szűrés-📘">31. Képtérbeli aluláteresztő szűrés 📘</h2>
+<ul>
+<li><strong>Cél:</strong> simítás, zajelnyomás, elmosás; a magas frekvenciák (kontúrok, finom részletek, zaj) csillapítása.</li>
+<li><strong>Átlagoló szűrő:</strong> az ablak minden súlya azonos: 3×3: (1/9)·[1 1 1; 1 1 1; 1 1 1]; 5×5: 1/25; 7×7: 1/49. Nagyobb ablak → erősebb elmosás.</li>
+<li><strong>Gauss-simító szűrő:</strong> a súlyok a középponttól távolodva csökkennek (a Gauss-függvény mintavételezésével / inverz FFT-vel kaphatók), pl.</li>
+</ul>
+<pre><code>(1/3,8) · | 0,2 0,5 0,2 |
+          | 0,5 1   0,5 |
+          | 0,2 0,5 0,2 |
+</code></pre>
+<p>Kevésbé „kockás”, tovább őrzi az éleket, mint az átlagolás.</p>
+<ul>
+<li>Működés: konvolúció a képpel. A súlyok összege 1 → az átlagos fényesség nem változik.</li>
+<li>Hátrány: az éleket is elmossa. Impulzuszaj ellen a medián szűrő jobb (34. kérdés).</li>
+</ul>
+<h2 id="képtérbeli-felüláteresztő-szűrés-📘">32. Képtérbeli felüláteresztő szűrés 📘</h2>
+<ul>
+<li><strong>Cél:</strong> a magas frekvenciák kiemelése → <strong>kontúrkiemelés, élesítés</strong>.</li>
+<li><strong>Jellemző:</strong> az ablak középső értéke pozitív, a szélei negatívak, az <strong>ablak súlyainak összege 0</strong>, így egyenletes felületen 0-t ad:</li>
+</ul>
+<pre><code>| −1 −1 −1 |
+| −1  8 −1 |
+| −1 −1 −1 |
+</code></pre>
+<ul>
+<li>A kimenet csak ott nagy, ahol a fényesség gyorsan változik (élek, zaj). A <strong>zajt is felerősíti.</strong></li>
+<li>Élesítés: az eredeti képhez hozzáadjuk a felüláteresztő eredményt (vagy a központi súlyt 8 helyett 9-re emeljük), így a kép nem veszíti el az alacsony frekvenciákat.</li>
+<li>A frekvenciatérben a felüláteresztő szűrő a 1 − H_lp alakú (ideális, Butterworth, Gauss).</li>
+<li>A származtatott operátorok (Sobel, Prewitt, Laplace) élkeresésre használatosak.</li>
+</ul>
+<h2 id="kombinált-szűrő-ablakok-sobel-stb.-📘">33. Kombinált szűrő ablakok (Sobel, stb.) 📘</h2>
+<p>Ezek <strong>differenciálást és simítást</strong> kombinálnak: a gradiens (∇f = (G_x, G_y)) közelítései konvolúcióval; az eredmény |∇f| = √(G_x² + G_y²) (vagy |G_x| + |G_y|), iránya α = arctan(G_y/G_x). Végül binarizálás.</p>
+<pre><code>Prewitt (central difference, f(x+1)−f(x−1))/2        Sobel
+Gx = | −1 0 1 |    Gy = | −1 −1 −1 |             Gx = | −1 0 1 |    Gy = | −1 −2 −1 |
+     | −1 0 1 |         |  0  0  0 |                  | −2 0 2 |         |  0  0  0 |
+     | −1 0 1 |         |  1  1  1 |                  | −1 0 1 |         |  1  2  1 |
+
+Roberts (45°-os élek)                                Laplace
+Gx = | 1  0 |   Gy = | 0 1 |                         | 1  1 1 |     |0  1 0|
+     | 0 −1 |        |−1 0 |                         | 1 −8 1 |  ill. |1 −4 1|
+                                                      | 1  1 1 |     |0  1 0|
+</code></pre>
+<ul>
+<li><strong>Prewitt:</strong> egyszerű, a vízszintes/függőleges élek erősebbek, mint a többi irány.</li>
+<li><strong>Roberts:</strong> 2×2, az átlós (45°) éleket detektálja.</li>
+<li><strong>Sobel:</strong> egyszerre differenciál és szűr (simít), <strong>kevésbé zajérzékeny</strong>, kiemeli a középső sort/oszlopot (súly 2).</li>
+<li><strong>Laplace:</strong> második derivált; az él ott van, ahol az előjelet vált (zérus-átmenet). Pontosabb lokalizáció elmosódott éleknél, <strong>forgásinvariáns</strong>, de <strong>csak az él helyét adja (irányát nem), kettős élt ad és zajérzékeny.</strong></li>
+</ul>
+<h2 id="medián-szűrés-elve-alkalmazása-📘">34. Medián szűrés elve, alkalmazása 📘</h2>
+<ul>
+<li><strong>Elv:</strong> nemlineáris szűrő. Az ablakban lévő pixelértékeket <strong>sorba rendezzük, és a középső (medián) értéket</strong> írjuk a kimeneti pixelbe.</li>
+<li><strong>Alkalmazás:</strong> <strong>impulzusszerű zaj</strong> (só-bors, „salt and pepper”) eltávolítása. Az egyedi kiugró értékek a sorrend szélére kerülnek, így nem befolyásolják a mediánt.</li>
+<li><strong>Előny az átlagoláshoz képest:</strong> az <strong>éleket megőrzi</strong>, nem mos el.</li>
+</ul>
+<p>A diák 1D példái (ablak 3):</p>
+
+<table>
+<thead>
+<tr>
+<th>Bemenet</th>
+<th>Átlagoló</th>
+<th>Medián</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 0 0 1 1 1 (él)</td>
+<td>0 0 ⅓ ⅔ 1 1 (elmos)</td>
+<td>0 0 0 1 1 1 (megőrzi)</td>
+</tr>
+<tr>
+<td>0 0 1 0 0 0 (egy impulzus)</td>
+<td>0 ⅓ ⅓ ⅓ 0 0 (szétken)</td>
+<td>0 0 0 0 0 0 (eltünteti)</td>
+</tr>
+<tr>
+<td>0 0 1 1 0 0 (kétpontos)</td>
+<td>elmos</td>
+<td>0 0 1 1 0 0 (megtartja)</td>
+</tr>
+</tbody>
+</table><ul>
+<li>Hátrány: vékony vonalakat, éles sarkokat, kis objektumokat is törölhet; számításigényesebb (rendezés). A lineáris 5×5 szűrő a zajt szétkeni, a medián megszünteti.</li>
+</ul>
+<h2 id="high-boost-szűrő.-szűrő-aritmetika-📘">35. High-boost szűrő. Szűrő aritmetika 📘</h2>
+<p><strong>High-boost:</strong> az eredeti képből az alacsony frekvenciás (simított) részt kivonva, de az eredeti kép egy részét megtartva:</p>
+<pre><code>HB = A · Eredeti − Alacsony frekvencia
+   = (A − 1) · Eredeti + Eredeti − Alacsony frekvencia
+   = (A − 1) · Eredeti + Magas frekvencia           (A ≥ 1)
+</code></pre>
+<ul>
+<li><strong>A = 1:</strong> sima felüláteresztő szűrő (csak a kontúrok).</li>
+<li><strong>A &gt; 1:</strong> a kontúrok mellett az eredeti kép is megjelenik (A nagyobb → a kép ‘természetesebb’, a kontúrkiemelés gyengébb).</li>
+<li>A diasor szerint zajérzéketlenebb kontúrkiemelés, mint a sima felüláteresztő.</li>
+<li>Tipikus 3×3 maszk (Gonzalez): középen w = 9A − 1, a környezetben −1 (mind a 8 szomszéd); másik változat a 4-szomszédos maszk (középen 5A − 1, négy szomszéd −1).</li>
+</ul>
+<p><strong>Szűrő aritmetika:</strong> a lineáris szűrők maszkjai a konvolúció linearitása miatt <strong>összeadhatók, kivonhatók, skálázhatók</strong>:</p>
+<ul>
+<li>(A−1)·δ + (δ − LP) = A·δ − LP, ahol δ az identitásmaszk (középen 1), LP az aluláteresztő (átlagoló) maszk;</li>
+<li>felüláteresztő = identitás − aluláteresztő;</li>
+<li>több szűrő egymás utáni alkalmazása egyetlen maszkba vonható (maszkok konvolúciója);</li>
+<li>a frekvenciatérben ugyanez a karakterisztikák szorzása/összeadása (pl. H_hp = 1 − H_lp, high-boost: H_hb = (A − 1) + H_hp).</li>
+</ul>
+<h2 id="frekvenciatartománybeli-szűrés.-ideális-szűrés-hatása-📘">36. Frekvenciatartománybeli szűrés. Ideális szűrés hatása 📘</h2>
+<p><strong>Menete:</strong></p>
+<ol>
+<li>A kép Fourier-transzformáltja: F(u,v) = ℱ{f(x,y)} (a spektrum origóját a közepére tolva).</li>
+<li>Szorzás a szűrőkarakterisztikával: G(u,v) = H(u,v)·F(u,v).</li>
+<li>Inverz transzformáció: g(x,y) = ℱ⁻¹{G(u,v)} (a szűrt kép).</li>
+</ol>
+<p>Hatás: az alacsony frekvenciák súlyának csökkentése elmosást ad, a magas frekvenciák elhagyása simít, az alacsonyak elhagyása a kontúrokat hagyja meg, a magas frekvenciák relatív erősítése élesít. A zavaró periodikus mintázatok (lassú fényesség-hullámzás, rács) a spektrumban jól elkülönülő csúcsok, ezek kiszűrhetők (notch szűrő).</p>
+<p><strong>Ideális szűrés hatása:</strong> az aluláteresztő ideális szűrő a D₀ sugarú körön kívül mindent levág (H = 1/0).</p>
+<ul>
+<li>A megtartott energia (teljesítmény) a sugártól függ: r = 10, 30, 60, 160, 460 esetén <strong>87; 93,1; 95,7; 97,8; 99,2 %</strong> (diasor).</li>
+<li>A képtérben a szűrő inverz transzformáltja <strong>sinc-szerű (sin x / x)</strong>, ezért az éleknél <strong>gyűrűzés (ringing, Gibbs-jelenség)</strong> jelenik meg; kis D₀-nál erős elmosás és gyűrűs mintázat.</li>
+<li>Az ideális szűrő nem valósítható meg fizikailag (nem kauzális, végtelen kiterjedésű); helyette <strong>Butterworth</strong> (n rendtől függ: n = 1-nél alig van gyűrűzés, nagy n-nél az ideálishoz közelít) vagy <strong>Gauss</strong> (nincs gyűrűzés) szűrőt használunk.</li>
+<li>Hasonlóan az ideális felüláteresztő szűrő is gyűrűzik (D₀ = 30, 60, 160 példák).</li>
+</ul>
+<h2 id="homomorf-szűrés-📘">37. Homomorf szűrés 📘</h2>
+<p><strong>Probléma:</strong> a kép f(x,y) = i(x,y)·r(x,y) (megvilágítás × reflexió) szorzat, így a Fourier-transzformáltja nem szétválasztható: ℱ{f} ≠ ℱ{i}·ℱ{r}. A megvilágítás lassan változik (alacsony frekvencia), a reflexió (részletek) gyorsabban (magasabb frekvencia). Szeretnénk a megvilágítást (ellenfény, árnyék) elnyomni.</p>
+<p><strong>Megoldás – a szorzatot összeggé alakítjuk logaritmussal:</strong></p>
+<ol>
+<li>z(x,y) = ln f(x,y) = ln i(x,y) + ln r(x,y)</li>
+<li>Fourier-transzformáció: Z(u,v) = F_i(u,v) + F_r(u,v)</li>
+<li>Szűrés H(u,v)-vel: S(u,v) = H(u,v)·Z(u,v) = H·F_i + H·F_r</li>
+<li>Inverz transzformáció: s(x,y) = i’(x,y) + r’(x,y), ahol i’ = ℱ⁻¹{H·F_i}, r’ = ℱ⁻¹{H·F_r}</li>
+<li><strong>Exponenciálás:</strong> g(x,y) = e^{s(x,y)} = e<sup>{i’}·e</sup>{r’} = i₀(x,y)·r₀(x,y)</li>
+</ol>
+<p>Itt H(u,v) olyan szűrő, amely az alacsony frekvenciákat (megvilágítás) csillapítja (γ_L &lt; 1), a magasakat (reflexió, részletek) erősíti (γ_H &gt; 1): „felüláteresztő-szerű” karakterisztika. Egyszerre <strong>dinamikatartomány-tömörítés és kontrasztnövelés</strong>. Példa: ellenfény-kompenzáció.</p>
+<hr>
+<h1 id="szegmentálás-élkeresés-hough">4. Szegmentálás, élkeresés, Hough</h1>
+<h2 id="képek-szegmentálásának-fő-csoportosítása-📘">38. Képek szegmentálásának fő csoportosítása 📘</h2>
+<p>A szegmentálás a képanalízis első lépése; a kép felosztása objektumokra és háttérre. Statikus és dinamikus (mozgó) képeken is értelmezhető. Két alapvető tulajdonságon alapulhat:</p>
+<ol>
+<li><strong>Szintek hasonlósága</strong> (régióorientált módszerek): <strong>küszöbözés, régiónövesztés, régiószeletelés</strong> (split and merge); egyéb: klaszterezés (k-means), gráfalapú szegmentálás, döntési fák, SVM, deep learning.</li>
+<li><strong>Diszkontinuitás</strong> (élalapú módszerek): <strong>pontok, vonalak, élek detektálása</strong> (gyors változások, nagyfrekvenciás komponensek); idetartozik a Hough-transzformáció.</li>
+</ol>
+<p>Nehézségek: megvilágítás, árnyékok, takarás, deformáció, osztályon belüli variáció, szemantikus gát.</p>
+<h2 id="küszöbözés-fogalma-globális-lokális-és-dinamikus-küszöbözés-📘">39. Küszöbözés fogalma, globális, lokális és dinamikus küszöbözés 📘</h2>
+<p><strong>Küszöbözés (binarizálás):</strong> a szürkeségi szint alapján a pixeleket osztályokba soroljuk. Világos objektum, sötét háttér esetén: f(x,y) &gt; T → objektum, f(x,y) ≤ T → háttér. Két objektum esetén két küszöb (T₁, T₂) három osztályt ad.</p>
+<p>Általánosan egy tesztfüggvénnyel:</p>
+<pre><code>T = T( x, y, p(x,y), f(x,y) )
+g(x,y) = 1, ha f(x,y) &gt; T;   0, ha f(x,y) ≤ T
+</code></pre>
+<p>(p(x,y) a pont lokális tulajdonsága, pl. az (x,y) középpontú környezet átlaga.)</p>
+<ul>
+<li><strong>Globális:</strong> T csak f(x,y)-tól függ (egyetlen érték az egész képre). Csak erősen kézben tartott környezetben működik (egyenletes megvilágítás, kétmódusú hisztogram).</li>
+<li><strong>Lokális (adaptív):</strong> T f(x,y)-tól <strong>és p(x,y)-tól</strong> (a lokális környezet tulajdonságaitól, pl. helyi átlag) függ.</li>
+<li><strong>Dinamikus:</strong> T az <strong>(x,y) koordinátától is</strong> függ (a képrészek külön küszöbbel, pl. 7×7 átfedő 64×64-es képrész, mindegyikre optimális küszöb).</li>
+</ul>
+<h2 id="magyarázza-meg-a-megvilágítás-hatását-a-képek-szegmentálására-📘">40. Magyarázza meg a megvilágítás hatását a képek szegmentálására 📘</h2>
+<ul>
+<li>A kép f(x,y) = i(x,y)·r(x,y). <strong>Egyenletes megvilágításnál</strong> (i = konstans) a homogén háttér és homogén objektum hisztogramja <strong>kétmódusú</strong>, a küszöbözés jól működik.</li>
+<li><strong>Egyenetlen megvilágításnál</strong> a hisztogram nem tisztán kétmódusú, a módusok szétkenődnek és átfednek, nincs jó globális küszöb.</li>
+<li><strong>Magyarázat (logaritmikus alak):</strong> z(x,y) = ln f = ln i + ln r = i’(x,y) + r’(x,y). Ha i’ és r’ független valószínűségi változók, akkor z hisztogramja az <strong>i’ és r’ hisztogramjának konvolúciója</strong>.
+<ul>
+<li>Ha i(x,y) = konst → i’ = konst, a hisztogramja egy tű (Dirac); a konvolúció r’ hisztogramját <strong>nem változtatja meg</strong>.</li>
+<li>Ha i(x,y) ≠ konst → i’ hisztogramja véges kiterjedésű, a konvolúció <strong>szétkeni, torzítja</strong> r’ hisztogramját.</li>
+</ul>
+</li>
+<li><strong>Korrekció (shading korrekció):</strong> felveszünk egy homogén felületet (r = k), melynek képe g(x,y) = k·i(x,y). Bármely más képre: h(x,y) = f(x,y)/g(x,y) = r(x,y)/k, tehát a megvilágítás kiesik. Alternatíva: homomorf szűrés, lokális/dinamikus küszöbözés.</li>
+</ul>
+<h2 id="optimális-küszöb-meghatározása-kétmódusú-hisztogramon-gauss-eloszlás-esetén-📘">41. Optimális küszöb meghatározása kétmódusú hisztogramon, Gauss-eloszlás esetén 📘</h2>
+<p>Feltevés: két zóna (sötét háttér, világos objektum), μ₁ &lt; μ₂, a hisztogram két Gauss-sűrűség súlyozott összege:</p>
+<pre><code>p(z) = P₁·p₁(z) + P₂·p₂(z),    p_k(z) = 1/(√(2π)σ_k) · exp( −(z−μ_k)² / (2σ_k²) ),   P₁ + P₂ = 1
+</code></pre>
+<p>(5 ismeretlen: μ₁, μ₂, σ₁, σ₂, P₁ — ill. P₂ = 1 − P₁.)</p>
+<p><strong>Hibavalószínűségek</strong> a T küszöbnél:</p>
+<ul>
+<li>objektumpont tévesen háttér: E₁(T) = ∫_{−∞}^{T} p₂(z) dz,</li>
+<li>háttérpont tévesen objektum: E₂(T) = ∫_{T}^{∞} p₁(z) dz,</li>
+<li>teljes hiba: <strong>E(T) = P₂·E₁(T) + P₁·E₂(T)</strong>.</li>
+</ul>
+<p><strong>Minimalizálás:</strong> dE/dT = 0 →</p>
+<pre><code>P₁·p₁(T) = P₂·p₂(T)
+</code></pre>
+<p>Gauss-eloszlást behelyettesítve, logaritmust véve:</p>
+<pre><code>A·T² + B·T + C = 0
+A = σ₁² − σ₂²
+B = 2(μ₁σ₂² − μ₂σ₁²)
+C = σ₁²μ₂² − σ₂²μ₁² + 2σ₁²σ₂² · ln( σ₂P₁ / (σ₁P₂) )
+</code></pre>
+<p>Két megoldás van, a μ₁ és μ₂ közé esőt választjuk.</p>
+<p><strong>Speciális esetek:</strong></p>
+<ul>
+<li><strong>σ₁ = σ₂ = σ:</strong> <code>T = (μ₁+μ₂)/2 + σ²/(μ₁−μ₂) · ln(P₂/P₁)</code></li>
+<li><strong>P₁ = P₂</strong> (vagy σ = 0): az optimális küszöb a középértékek átlaga: <code>T = (μ₁+μ₂)/2</code>.</li>
+</ul>
+<p>Példa a diasorból: érfestéses (angiográfiás) felvétel: logaritmálás, előszűrés, 7×7 átfedő 64×64-es képrészen optimális küszöb (lépések: unimodális részek elnyomása → normális eloszlás közelítése → optimális küszöb meghatározása → binarizálás).</p>
+<h2 id="többváltozós-színes-képek-küszöbözése-alkalmazási-példák-📘">42. Többváltozós (színes) képek küszöbözése, alkalmazási példák 📘</h2>
+<ul>
+<li>A pixelhez több érték tartozik (pl. R, G, B vagy H, S, V; multispektrális sávok), ezért <strong>csatornánként külön küszöb</strong> (T_R, T_G, T_B…), az eredményt logikai ÉS/VAGY összekapcsolja. Ez a színtérben egy <strong>doboz (téglatest) alakú</strong> tartományt jelöl ki, bonyolultabban klaszterezéssel, osztályozóval.</li>
+<li>A diasor példája: T_R = 155, T_G = 63, T_B,1 = 30, T_B,2 = 124 (a kék csatornán két küszöb, egy sáv).</li>
+<li><strong>Alkalmazási példák:</strong> szín alapú szegmentálás (bőrszín, jelzőtáblák, gyümölcs-érettség), mikroszkópos vérsejtek (festett sejtmag lila, vörösvértest piros – ld. ZH-minta), növények azonosítása multispektrális képeken (NDVI), műholdképek felszínborítás-osztályozása.</li>
+<li>Előnyösebb lehet a színtér-transzformáció (HSV, Lab), mert a színezet független a megvilágítás erősségétől.</li>
+</ul>
+<h2 id="régióorientált-szegmentálás-matematikai-modellje-📘">43. Régióorientált szegmentálás matematikai modellje 📘</h2>
+<p>Legyen R a teljes képtér. A szegmentálás célja: R felosztása <strong>R₁, R₂, …, R_n</strong> régiókra, melyek kielégítik:</p>
+<ol>
+<li><strong>Teljesség:</strong> ⋃ᵢ Rᵢ = R (minden pixel valamely régióba tartozik).</li>
+<li><strong>Összefüggőség:</strong> minden Rᵢ <strong>összefüggő</strong> (kapcsolódó) terület.</li>
+<li><strong>Diszjunktság:</strong> Rᵢ ∩ Rⱼ = ∅, i ≠ j (a régiók nem lapolnak át).</li>
+<li><strong>Homogenitás:</strong> P(Rᵢ) = TRUE (egy régióban azonos tulajdonságú pontok vannak).</li>
+<li><strong>Maximalitás:</strong> P(Rᵢ ∪ Rⱼ) = FALSE, ha Rᵢ és Rⱼ szomszédos (a régiók nem vonhatók össze).</li>
+</ol>
+<p>P(Rᵢ) a <strong>homogenitási kritérium</strong>, a régiók feleljenek meg a képen látható objektumoknak. Alapulhat intenzitáson/színen, sebességen (mozgásalapú szegmentálás) stb.</p>
+<ul>
+<li><strong>Globális</strong> kritérium: a teljes régióra írjuk fel, pl. |pⱼ − μ| ≤ 2,5σ (μ: a régió várható értéke, σ: szórása).</li>
+<li><strong>Lokális</strong> kritérium: a régió csak kis szegmensét vizsgáljuk (pl. szomszédos pontok intenzitáskülönbsége &lt; küszöb); ha minden apró szegmensre igaz, a régió összefüggő.</li>
+</ul>
+<h2 id="régiónövesztés-módszere-📘">44. Régiónövesztés módszere 📘</h2>
+<p><strong>Algoritmus-vázlat:</strong><br>
+0. <strong>Kitüntetett gyökérpont (mag, seed)</strong> kiválasztása és hozzáadása a régióhoz.</p>
+<ol>
+<li>A (még vizsgálatlan) <strong>szomszédos pontok vizsgálata</strong> a homogenitási kritériummal:
+<ul>
+<li>a) ha teljesül a kiegészített régióban is → a pont felvétele a régióba;</li>
+<li>b) ha nem → a pont eldobása.</li>
+</ul>
+</li>
+<li>Ha volt újonnan felvett pont → rekurzív folytatás az 1. lépéstől.</li>
+<li>Ha minden pontot megvizsgáltunk, vagy nem tudtuk új ponttal bővíteni, az adott <strong>régió kész</strong>. Ha van még címkézetlen pont, <strong>új gyökérpont</strong> választásával az algoritmus elölről kezdődik.</li>
+</ol>
+<p><strong>Fontos megfontolások:</strong></p>
+<ul>
+<li>milyen <strong>homogenitási kritériumot</strong> használjunk (pl. szomszédos pontok különbsége &lt; 3, vagy |p − μ| &lt; 2,5σ a régió statisztikája alapján);</li>
+<li>milyen <strong>szomszédsági fokot</strong> (4- vagy 8-szomszédság; más eredményt ad);</li>
+<li>milyen <strong>sorrendben</strong> vizsgáljuk a szomszédokat;</li>
+<li>lehetséges-e a pontok <strong>újravizsgálata</strong>.</li>
+</ul>
+<p>A diasor mintapéldája 8×8-as képen 4-szomszédság és „különbség &lt; 3” kritérium szerint a kis értékű (1–4) és a nagy értékű (5–8) tartományokat választja szét. A kritérium küszöbének (3 vs. 4) és a szomszédság (4 vs. 8) változtatása más régiókat ad.</p>
+<h2 id="split-and-merge-szegmentálás-📘">45. Split and merge szegmentálás 📘</h2>
+<p><strong>Régiószeletelés és -összevonás.</strong> Algoritmus:</p>
+<ol start="0">
+<li><strong>Init:</strong> kezdetben egyetlen nagy régió (a teljes kép, R).</li>
+<li><strong>Split:</strong> ha P(Rᵢ) = TRUE, a régió kész. Ha FALSE, a régiót <strong>4 egyenlő részre osztjuk</strong>, majd rekurzívan ugyanezt minden új régióra (negyedelő fa, quadtree).</li>
+<li><strong>Merge:</strong> ha Rᵢ és Rⱼ <strong>szomszédos</strong> régiók, és P(Rᵢ ∪ Rⱼ) = TRUE, akkor a két régiót <strong>összevonjuk</strong>.</li>
+</ol>
+<p>A szeletelés a túlzottan felaprózott, a négyes felosztás szerkezetéhez kötött régiókat hoz létre, az összefésülés ezeket egyesíti a valódi objektumhatárokhoz igazodva. Mintapélda: R → R₁…R₄ → R₂ további felosztása R₂₁…R₂₄, R₄ → R₄₁…R₄₄, → R₄₂, R₄₃ további felosztása; végül összevonás.</p>
+<h2 id="nagyfrekvenciás-tulajdonságokra-épülő-szegmentálás-📘">46. Nagyfrekvenciás tulajdonságokra épülő szegmentálás 📘</h2>
+<ul>
+<li>Az objektumokat azért tudjuk megkülönböztetni a környezetüktől, mert <strong>éles átmenet (él)</strong> határolja őket. A régióorientált módszerekben a kitöltő algoritmus nem tudott áthatolni ezeken, így keletkeztek a régiók.</li>
+<li><strong>Fordított hozzáállás:</strong> közvetlenül a határátmeneteket keressük, és ebből következtetünk az objektumokra.</li>
+<li><strong>Él:</strong> két, relatíve különböző szürkeségű régió határa = <strong>nagyfrekvenciás ugrás</strong>. Keresése: <strong>felüláteresztő (nagyfrekvenciás) konvolúciós ablakkal</strong> végzett képtérbeli szűrés, majd <strong>binarizálás</strong>; lehet irányérzékeny.</li>
+<li>Módszerek: gradiensoperátorok (Prewitt, Roberts, Sobel), Laplace, Canny, Hough (egyenesek, körök illesztése az élpontokra); mozgásalapú szegmentálásnál a nagy sebességkülönbségek határai.</li>
+<li>A határokból zárt kontúrokat kell képezni (élkövetés, hiszterézises küszöbözés, aktív kontúr).</li>
+</ul>
+<h2 id="élkeresési-módszerek-📘">47. Élkeresési módszerek 📘</h2>
+<ol>
+<li><strong>Elsőrendű deriváltra (gradiensre) épülő módszerek:</strong> az él ott van, ahol |∇f| nagy.</li>
+</ol>
+<pre><code>∇f = (∂f/∂x, ∂f/∂y)      |∇f| = √( (∂f/∂x)² + (∂f/∂y)² )      α = arctan( (∂f/∂y) / (∂f/∂x) )
+</code></pre>
+<p>Diszkrét közelítés véges differenciával: forward f(x+h)−f(x), backward f(x)−f(x−h), central f(x+h/2)−f(x−h/2) (a képeken konvolúcióval). Operátorok: <strong>Roberts</strong> (2×2, átlós), <strong>Prewitt</strong>, <strong>Sobel</strong> (3×3, simítással). Utána küszöbözés.<br>
+2. <strong>Másodrendű deriváltra épülő módszerek:</strong> <strong>Laplace</strong>: ahol a gradiensnek lokális maximuma van, ott a második derivált előjelet vált (zérus-átmenet). Pontosabb lokalizáció, irányfüggetlen, de kettős élt ad, zajérzékeny.<br>
+3. <strong>Zajérzéketlen, többlépéses módszer: Canny</strong> (48. kérdés).<br>
+4. <strong>Hough-transzformáció:</strong> az élpontokból egyeneseket, köröket, ellipsziseket illeszt (49. kérdés).</p>
+<p>Előkészítés: zajszűrés (Gauss), binarizálás; utófeldolgozás: élvékonyítás, élkövetés.</p>
+<h2 id="canny-éldetektáló-algoritmus-📘">48. Canny éldetektáló algoritmus 📘</h2>
+<p>A leggyakrabban használt éldetektáló. Fehér zajjal terhelt képeken lépcsős élek detektálására optimális. Három kritérium:</p>
+<ul>
+<li>a fontos élek <strong>nem veszhetnek el</strong> (jó detektálás),</li>
+<li>a detektált és a valós él helye között <strong>minimális eltérés</strong> (jó lokalizáció),</li>
+<li><strong>egy élt egyszer</strong> detektáljon (egyetlen válasz).</li>
+</ul>
+<p><strong>Lépések:</strong></p>
+<ol>
+<li><strong>Gauss-simítás</strong> a képen (zajcsökkentés).</li>
+<li>Az <strong>iránymenti deriváltak</strong> közelítése, pl. Sobel-operátorral (G_x, G_y).</li>
+<li>A <strong>gradiensvektor nagyságának</strong> (és irányának) kiszámítása; az él a nagy intenzitású „gerinceken” lesz.</li>
+<li><strong>Non-maximum suppression (nyergek megtartása):</strong> csak azokat a pontokat tartjuk meg, ahol a gradiensre merőleges irányban a szomszédok mindegyike kisebb intenzitású (lokális maximum a gradiens irányában); a többit töröljük → vékony (1 pixeles) élek.</li>
+<li><strong>Hiszterézises küszöbözés</strong> két küszöbbel (T_alacsony &lt; T_magas): egy tetszőleges, a magasabb küszöbnél nagyobb intenzitású pontból indulunk ki, majd az élt végigkövetjük az alacsonyabb küszöböt használva.</li>
+<li>Ha az él véget ér, a követést egy másik, T_magas fölötti pontból újrakezdjük, amíg van ilyen.</li>
+</ol>
+<p>Így kiszűri a néhány pixeles zajt, de a szakaszonként elhalványuló éleket is végig tudja követni.</p>
+<h2 id="hough-transzformáció-és-alkalmazása-📘">49. Hough-transzformáció és alkalmazása 📘</h2>
+<p><strong>Feladat:</strong> egyszerű formák (egyenesek, körök, ellipszisek) keresése. Egyeneskeresésnél az algoritmus <strong>egyeneseket</strong> illeszt (nem szakaszokat).</p>
+<p><strong>Előkészítő lépések:</strong> élkeresés, binarizálás, szűrés.</p>
+<p><strong>Egyenes leírása:</strong> az y = m·x + b alakban a függőleges egyenesek nem írhatók le (m → ∞), ezért a <strong>Hesse-féle normálalak</strong>:</p>
+<pre><code>r = x·cos θ + y·sin θ
+</code></pre>
+<p>(r: az egyenes távolsága az origótól, θ: a normálvektor szöge az x tengellyel.)</p>
+<p><strong>Elv:</strong></p>
+<ul>
+<li>Egy ponton végtelen sok egyenes megy át; mindegyik egy (r, θ) paraméterpárral leírható. Ezeket a <strong>paramétertérben (Hough-tér)</strong> ábrázolva a kép egy pontjának <strong>szinuszgörbe</strong> felel meg.</li>
+<li>Egy egyenesre eső pontok görbéi <strong>egy közös pontban metszik egymást</strong>; ez az (r, θ) pont az egyenes paramétere.</li>
+</ul>
+<p><strong>Algoritmus (szavazás, akkumulátor):</strong></p>
+<ol>
+<li>Az (r, θ) teret diszkretizáljuk, A(r,θ) akkumulátor-tömb = 0.</li>
+<li>Minden élpontra (x,y) és minden θ értékre kiszámítjuk r = x·cosθ + y·sinθ-t, A(r,θ) += 1.</li>
+<li>A tömbben <strong>lokális maximumokat</strong> keresünk (küszöbbel): a nagy értékek a képen lévő egyeneseknek felelnek meg.</li>
+<li>Az (r,θ) párokból visszarajzoljuk az egyeneseket.</li>
+</ol>
+<p><strong>Alkalmazások:</strong> sávok, útjelek, vonalak, élek detektálása (autóvezetés, ipari ellenőrzés), kör alakú objektumok (3 paraméteres tér: (a, b, R)), dokumentumok dőlésszögének meghatározása, épületek élei. Zajtűrő, részben takart alakzatokra is működik; hátránya a számításigény és a paraméterek diszkretizálásának érzékenysége.</p>
+<hr>
+<h1 id="mozgás-optical-flow-sztereo">5. Mozgás, optical flow, sztereo</h1>
+<h2 id="mi-az-optical-flow-eljárás-lényege-📘">50. Mi az optical flow eljárás lényege? 📘</h2>
+<p>Ha a képeket <strong>folyamatukban</strong> nézzük, többletinformáció nyerhető ki: a <strong>mozgás</strong> (térérzet, sebességérzékelés, mozgó objektum elkülönítése, objektumszegmentálás).</p>
+<ul>
+<li><strong>Optical flow (optikai folyam):</strong> a képpontokhoz <strong>vektort rendelünk</strong>, amely megmutatja, hogyan jutunk el a következő képkockához; ez egy <strong>vektormező</strong> (valójában nem elmozdulás-, hanem <strong>sebességmező</strong>).</li>
+<li><strong>Bemenet:</strong> két egymást követő képkocka (t. és t+1.), <strong>kimenet:</strong> az optical flow mező.</li>
+<li><strong>Alapfeltevés – állandó intenzitás:</strong> az összetartozó képpontok (ugyanannak a térbeli pontnak a vetületei) intenzitása közel állandó. Ha E(x,y,t) az intenzitás és (x(t), y(t)) a mozgó pont:</li>
+</ul>
+<pre><code>dE(x(t), y(t), t)/dt = 0   →   (∂E/∂x)(dx/dt) + (∂E/∂y)(dy/dt) + ∂E/∂t = 0
+                           →   Eₓ·u + E_y·v + E_t = 0        ← optical flow korlátozás
+</code></pre>
+<p>(u = dx/dt, v = dy/dt a sebességkomponensek; Eₓ, E_y a gradiens komponensei, E_t a kép időbeli változása.)</p>
+<ul>
+<li><strong>Probléma:</strong> két ismeretlen (u, v), de csak egy egyenlet → nincs egyértelmű megoldás; csak a <strong>gradienssel párhuzamos komponens</strong> számítható ki (<strong>apertúra-probléma</strong>, ld. a „barberpole” illúziót). A megoldáshoz kiegészítő feltétel kell (52. kérdés).</li>
+<li><strong>Geometriai értelmezés:</strong> a (x,y) körüli területet egy Eₓ, E_y meredekségű felület jellemzi; ha ez (u,v)-vel elmozdul, a fényesség változása E_t = −(Eₓu + E_yv).</li>
+</ul>
+<h2 id="miben-különbözik-a-gradiens-mező-és-az-optikai-folyammező-egymástól-📘🧠">51. Miben különbözik a gradiens mező és az optikai folyammező egymástól? 📘/🧠</h2>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Gradiens (vektor)mező</strong></th>
+<th><strong>Optikai folyammező</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mit ír le</td>
+<td>az intenzitás <strong>térbeli</strong> változását egyetlen képen: ∇E = (Eₓ, E_y)</td>
+<td>a pixelek <strong>látszólagos mozgását</strong> (sebességét) két kép között: (u, v)</td>
+</tr>
+<tr>
+<td>Bemenet</td>
+<td>egy kép</td>
+<td>képsorozat (legalább 2 kocka)</td>
+</tr>
+<tr>
+<td>Számítás</td>
+<td>egyszerű differenciálás (Sobel stb.)</td>
+<td>optical flow korlátozás + kiegészítő feltétel</td>
+</tr>
+<tr>
+<td>Jelentés</td>
+<td>él, kontúr helye, iránya (a gradiens merőleges az élre)</td>
+<td>mozgás sebessége és iránya</td>
+</tr>
+</tbody>
+</table><p>Kapcsolat: az optical flow-egyenlet a gradiensből és az időbeli deriváltból indul ki (∇E · v = −E_t). A gradiens csak azt a komponenst teszi mérhetővé, amely <strong>párhuzamos a gradiensvektorral</strong> (merőleges az élre); az élmenti komponens nem ismert (apertúra-probléma). Tehát a folyammező nem azonos a gradiensmezővel, csak abból és az időbeli változásból számolható.</p>
+<h2 id="hogyan-oldható-fel-az-optical-flow-korlátozás-📘">52. Hogyan oldható fel az optical flow korlátozás? 📘</h2>
+<p>Szinte minden módszer az optical flow korlátozásra épül, a különbség az, hogyan egészítik ki a hiányos egyenletet:</p>
+<p><strong>1. Differenciális módszerek</strong> (a legrégebbiek, jó minőségűek):</p>
+<ul>
+<li><strong>Horn–Schunck (1980–81):</strong> az <strong>egyenletességi (smoothness) korlátozással</strong> egészíti ki: a szomszédos pontok közel azonos sebességgel mozognak (a sebességvektorok egyenletesen változnak). Minimalizálandó:</li>
+</ul>
+<pre><code>ε² = ∬ ( Eₓu + E_yv + E_t )²  +  α² ( uₓ² + u_y² + vₓ² + v_y² )  dx dy
+</code></pre>
+<p><strong>Globális</strong> technika (egész képet figyelembe veszi), a megoldás iteratív (~30–100 iteráció). Hátránya: az objektumhatárokat (ahol hirtelen ugrás lehet) nem kezeli.</p>
+<ul>
+<li><strong>Lucas–Kanade:</strong> <strong>konstans lokális sebesség</strong>: egy kis (m×m, Ω) ablakban a sebesség állandó → több egyenlet egy (u,v)-re (A·v = b, túlhatározott). Legkisebb négyzetes megoldás:</li>
+</ul>
+<pre><code>v = (AᵀA)⁻¹ Aᵀ b        (Gauss-súlyozással az ablak pixeleire)
+</code></pre>
+<p><strong>Lokális</strong> technika. Az AᵀA invertálható kell legyen, éleken és gyengén textúrázott helyen közel szinguláris (nincs megoldás). Csak kis elmozdulásokat tud detektálni → <strong>iteratív, piramis (durva→finom felbontás)</strong> alkalmazással javítható.</p>
+<p><strong>2. Korrelációs módszerek:</strong> a kép n×n-es régióit hasonlítjuk össze (t. és t+1. kép között), az illeszkedési mérték (SSD/SAD/korreláció) maximuma/minimuma adja az elmozdulást. Zajos, alacsony felbontású, kevés kockás képnél hasznos (a differenciálás zajérzékeny).</p>
+<p><strong>3. Frekvenciára épülő módszerek:</strong> energia- (amplitúdó) vagy fázisalapú technikák, pl. véletlen pontmintázatok mozgásánál.</p>
+<h2 id="mondjon-példákat-az-optical-flow-alkalmazására-📘">53. Mondjon példákat az optical flow alkalmazására 📘</h2>
+<ul>
+<li><strong>Mozgásalapú szegmentálás:</strong> a mozgó objektum elkülönítése a háttértől (pl. pingpongozó ember a példavideóban).</li>
+<li><strong>Akadálykerülés, ütközés-előrejelzés</strong> (mobil robot, autonóm jármű) a <strong>tágulási fókusz (FoE)</strong> segítségével.</li>
+<li><strong>Mozgásalapú sztereo / mélységbecslés</strong> (egy mozgó kamerával), mozgásparallaxis.</li>
+<li><strong>Sebességmérés, mozgásbecslés</strong> (a kamera vagy objektum sebessége, forgása, közeledése).</li>
+<li><strong>Objektumkövetés, videóelemzés</strong>, biztonsági kamerák.</li>
+<li>🧠 További: videótömörítés (mozgáskompenzáció), stabilizálás, képsorozat-interpoláció, orvosi (szívfal mozgása), navigáció (visual odometry).</li>
+</ul>
+<p>Optical flow-minták a diákból: az objektum halad / áll, a kamera mozog vagy áll, közeledő objektum (tágulás), forgás az optikai tengely körül vagy arra merőleges tengely körül.</p>
+<h2 id="sztereó-képfeldolgozás-alapelve-📘">54. Sztereó képfeldolgozás alapelve 📘</h2>
+<ul>
+<li>A perspektív leképzésnél a <strong>közvetlen távolságinformáció elvész</strong>. Ugyanarról az objektumról <strong>két különböző nézőpontból</strong> készült képek segítségével visszanyerhető. A sztereó érzékelés célja: <strong>3D struktúra</strong> építése két (vagy több) képből.</li>
+<li>Ugyanaz a térbeli pont a két képen máshová vetül: <strong>binokuláris diszparitás</strong> d = x₁ − x₂.</li>
+<li><strong>Geometria (párhuzamos kameratengelyek, bázistávolság b, fókusz f):</strong></li>
+</ul>
+<pre><code>x₁ = f·X₁/Z,   x₂ = f·X₂/Z,   X₂ = X₁ − b
+x₁ − x₂ = f·b/Z      →      Z = f·b / (x₁ − x₂) = f·b / d
+</code></pre>
+<p>A távolság <strong>fordítottan arányos</strong> a diszparitással; a számításhoz az <strong>optikai paraméterek</strong> (f, b) és a <strong>diszparitás</strong> kell.</p>
+<ul>
+<li><strong>Kamerarendszer-paraméterek:</strong> <em>belső</em> (fókusztávolság, képközéppont, képarány) és <em>külső</em> (a két kamera relatív helyzete: R forgatás, T eltolás).</li>
+<li><strong>Megfeleltetési (correspondence) probléma:</strong> meg kell találni az összetartozó pixeleket (hasonlóság, nem azonosság; részletek csak az egyik képen látszanak). Módszerek:
+<ul>
+<li><strong>korrelációs</strong> (ablakok összehasonlítása SSD/SAD-dal az epipoláris egyenes mentén; előny: sűrű távolságkép, egyszerű; hátrány: textúra kell, lassú, megvilágításérzékeny),</li>
+<li><strong>jellemzőalapú</strong> (sarokpontok, élek; gyorsabb, megvilágításra kevésbé érzékeny, de ritka távolságkép).</li>
+</ul>
+</li>
+<li>A keresést az <strong>epipoláris geometria</strong> egyszerűsíti (55–57. kérdés).</li>
+</ul>
+<h2 id="mi-az-epipoláris-geometria-mire-alkalmazható-📘">55. Mi az epipoláris geometria? Mire alkalmazható? 📘</h2>
+<p>Az <strong>epipoláris geometria</strong> két kamera (nézőpont) geometriai kapcsolatát írja le: egy P térbeli pont két vetülete (p_L, p_R) között megszorítást ad.</p>
+<p><strong>Epipoláris kényszer:</strong> az összetartozó képpontok az <strong>egymáshoz tartozó epipoláris egyeneseken</strong> vannak. Így egy pont párját a másik képen nem a teljes képen, hanem <strong>egyetlen egyenes mentén (1D)</strong> kell keresni.</p>
+<p><strong>Alkalmazás (diasor összefoglalója):</strong></p>
+<ul>
+<li>az összetartozó pixelek <strong>felderítésének megkönnyítése</strong> (megfeleltetési probléma szűkítése);</li>
+<li>a <strong>sztereó kamerarendszer kalibrációja</strong>:
+<ul>
+<li>ismert belső és külső paraméterek → az epipoláris egyenes egyenlete számolható;</li>
+<li>ismert belső, ismeretlen külső paraméterek → <strong>Essential matrix</strong>;</li>
+<li>ismeretlen belső és külső paraméterek → <strong>Fundamental matrix</strong>;</li>
+</ul>
+</li>
+<li><strong>rektifikáció</strong> (57. kérdés).</li>
+</ul>
+<h2 id="epipoláris-egyenes-epipoláris-sík-epipólus-definíciója-📘">56. Epipoláris egyenes, epipoláris sík, epipólus definíciója 📘</h2>
+<ul>
+<li><strong>Epipoláris sík:</strong> a vetítendő P pont és a két projekciós középpont (O_L, O_R) által kifeszített sík.</li>
+<li><strong>Epipoláris egyenesek:</strong> az epipoláris sík és a két képsík <strong>metszésegyenesei</strong> (minden pontnak más epipoláris síkja van, de mind az O_L–O_R tengelyen megy át).</li>
+<li><strong>Epipólusok (e_L, e_R):</strong> a <strong>projekciós középpontok képe a másik képsíkon</strong>, azaz az O_L–O_R összekötő egyenes (bázisvonal) döféspontja a képsíkokkal. Minden epipoláris egyenes átmegy az epipólusán.</li>
+</ul>
+<h2 id="mi-a-rektifikáció-mi-a-célja-📘">57. Mi a rektifikáció? Mi a célja? 📘</h2>
+<p><strong>Rektifikálás:</strong> a sztereó képek áttranszformálása általános elrendezésű sztereó kamerarendszerből <strong>párhuzamos optikai tengelyű</strong> rendszerbe (virtuálisan párhuzamosra állítjuk a kamerákat). Képtranszformációval (forgatás, skálázás, torzítás/homográfia) valósul meg.</p>
+<p>Következmények:</p>
+<ul>
+<li>az <strong>epipólusok a végtelenben</strong> vannak,</li>
+<li>az epipoláris egyenesek <strong>vízszintesek</strong>,</li>
+<li>az összetartozó pixelek <strong>y-koordinátája azonos</strong>: (x_L, y) ↔ (x_R, y).</li>
+</ul>
+<p><strong>Cél:</strong> egy pixel párját a másik képen <strong>ugyanabban a magasságban, egy vízszintes egyenes mentén</strong> kell keresni → egyszerűbb, gyorsabb megfeleltetés; és a távolság egyszerűen Z = f·b/(x_L − x_R).</p>
+<h2 id="mozgásalapú-sztereó-érzékelés-modellje-📘">58. Mozgásalapú sztereó érzékelés modellje 📘</h2>
+<p><strong>Monokuláris (egykamerás) elrendezés</strong>, a kamera a <strong>optikai tengellyel párhuzamosan</strong> mozog (nincs sztereó diszparitás a hagyományos értelemben). Több felvétel készül ugyanarról a térbeli pontról két helyen: z₁ és z₂ mélységben (b = z₂ − z₁ a megtett út).</p>
+<p>Egy pont (X, Y, Z) képének <strong>tengelytől mért távolsága</strong> (R = √(X² + Y²) a pont tengelytől mért távolsága):</p>
+<pre><code>r₁ = R·f / z₁       r₂ = R·f / z₂
+D = r₁ − r₂ = R·f·(1/z₁ − 1/z₂) = R·f·(z₂ − z₁)/(z₁z₂) = R·f·b/(z₁z₂)
+</code></pre>
+<p>Ha b ≪ z₁, z₂ (z₁z₂ ≈ Z²), és R/Z = r/f (ahol r ≈ (r₁ + r₂)/2):</p>
+<pre><code>D = R·f·b / Z² = (R/Z)·(f·b/Z) = r·b/Z       →       Z = b·r / D
+</code></pre>
+<ul>
+<li>A mélység a <strong>radiális elmozdulás (D)</strong> és a képközépponttól mért távolság ® hányadosából adódik: a közeli objektumok képe jobban elmozdul (mozgásparallaxis).</li>
+<li>A D elmozdulást az <strong>optical flow</strong> adja (a flow vektorok sugárirányban a FoE-ból széttartanak).</li>
+</ul>
+<h2 id="tágulási-fókusz-definíciója-alkalmazása-a-mobilis-navigációban-📘">59. Tágulási fókusz definíciója, alkalmazása a mobilis navigációban 📘</h2>
+<p><strong>Tágulási fókusz (Focus of Expansion, FoE):</strong> az a pont a képen, amelyből az <strong>optical flow vektorok széttartanak</strong>, amikor a kamera <strong>előre mozog</strong> (az optikai tengely irányába). Ez a mozgás irányának a vetülete a képsíkon (a kamera haladási irányának döféspontja).</p>
+<ul>
+<li>A sebességvektorok a FoE-ból sugárirányban indulnak; nagyságuk a FoE-tól való távolsággal arányos és a távolságukkal (mélység) fordítottan arányos. (🧠 A „time-to-contact” τ ≈ (FoE-tól mért távolság) / (flow nagysága): ez az ütközésig hátralévő idő becslése, ismert sebesség nélkül is.)</li>
+<li><strong>Alkalmazás mobilis navigációban:</strong>
+<ul>
+<li><strong>akadálykerülés</strong>,</li>
+<li><strong>ütközés-előrejelzés</strong> (az ütközésig hátralévő idő becslése, ha egy tárgy a FoE közelében tágul),</li>
+<li>mozgásirány és (relatív) mélység becslése, önmozgás meghatározása.</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h1 id="morfológia">6. Morfológia</h1>
+<h2 id="morfológia-lényege-alapdefiníciók-halmazelméleti-alapok-📘">60. Morfológia lényege: alapdefiníciók, halmazelméleti alapok 📘</h2>
+<p><strong>Lényeg:</strong> a morfológiai eljárások előkészítik a képet az alakzatfelismerésre és -jellemzésre, majd elvégzik azokat. A kiindulás: szegmentálás → <strong>bináris kép</strong> (objektum és háttér). Alapműveletek és eljárások három csoportja:</p>
+<ul>
+<li>I. <strong>Szegmentálási hibák korrigálása:</strong> téves objektumpontok (foltok) eltüntetése, lyukak befoltozása, objektumok szétválasztása / összeolvasztása.</li>
+<li>II. <strong>Lényegkiemelés:</strong> átalakítások alakzatfelismeréshez és alakzatjellemzők meghatározásához.</li>
+<li>III. <strong>Összetett, célzott eljárások:</strong> alakzatfelismerés, jellemzők meghatározása.</li>
+</ul>
+<p><strong>Módszer:</strong> adott képen <strong>strukturáló elemmel (SE)</strong>, alkalmasan kiválasztott <strong>illeszkedési szabályokkal</strong> végrehajtott műveletsorozat.</p>
+<p><strong>Alapelemek:</strong></p>
+<ul>
+<li><strong>Bináris kép:</strong> objektum (foreground, általában fehér, 1) és háttér (background, fekete, 0); a küszöbözés paraméterével változtatható a részletezettség. Reprezentációja: <strong>halmaz</strong> (az objektumpontok koordinátáinak halmaza).</li>
+<li><strong>Strukturáló elemek (SE):</strong> objektum elemek (1), háttér elemek (0), „mindegy” (x) elemek és <strong>origó</strong>; az origó bárhol lehet. Tipikus: 3×3-as négyes / nyolcas szomszéd, forgatott SE-k, speciális SE-k (pl. korong).
+<ul>
+<li><strong>tükrözött SE:</strong> B̂ = {(−x, −y)} (középpontos tükrözés),</li>
+<li><strong>eltolt SE:</strong> (B)_z = {b + z}, z = (z_x, z_y).</li>
+</ul>
+</li>
+<li><strong>Halmazműveletek és logikai műveletek:</strong> unió, metszet, komplementer (Aᶜ), különbség, tükrözés, eltolás. <strong>Dualitás (De Morgan):</strong> (A ∪ B)ᶜ = Aᶜ ∩ Bᶜ, (A ∩ B)ᶜ = Aᶜ ∪ Bᶜ; Boole-algebra.</li>
+<li><strong>Illeszkedési esetek</strong> (3×3 SE-nél):
+<ul>
+<li><strong>FIT (fedés):</strong> az SE minden illesztendő eleme megegyezik az objektum érintett elemeivel,</li>
+<li><strong>HIT (van közös elem):</strong> az SE illesztendő elemei közül legalább egy egyezik,</li>
+<li><strong>Disjoint:</strong> egyetlen illesztendő elem sem egyezik.</li>
+</ul>
+</li>
+</ul>
+<h2 id="feldolgozás-szintek-pixel--lokális--globális--a-morfológia-helye-az-algoritmikus-láncokban-🧠-📘">61. Feldolgozás-szintek (pixel-, lokális-, globális-), a morfológia helye az algoritmikus láncokban 🧠 (+📘)</h2>
+<p><strong>Feldolgozási szintek:</strong></p>
+<ul>
+<li><strong>Pixel (pont) szintű</strong> művelet: az eredménypixel csak az azonos helyű bemeneti pixeltől függ (intenzitás-transzformációk, küszöbözés, gamma, negatív).</li>
+<li><strong>Lokális (környezeti)</strong> művelet: az eredmény a pixel kis környezetétől függ (konvolúciós szűrés, medián, élkeresés, <strong>morfológiai műveletek</strong> – az SE alakja határozza meg a környezetet).</li>
+<li><strong>Globális</strong> művelet: az eredmény az egész képtől függ (Fourier-transzformáció, hisztogramkiegyenlítés, Hough-transzformáció, régiónövesztés/komponenscímkézés, geodéziai rekonstrukció).</li>
+</ul>
+<p><strong>A morfológia helye a láncban (diasor):</strong> a <strong>szegmentálás után</strong> áll (bináris kép: objektum és háttér), a szegmentálás hibáinak javítására (zajfoltok, lyukak, összeolvadás) és a <strong>lényegkiemelés / alakzatfelismerés</strong> előkészítésére (kontúr, csontváz, konvex burok, komponensek) szolgál. Vagyis a lánc: szenzor → előfeldolgozás → szegmentálás → <strong>morfológia</strong> → lényegkiemelés/jellemzők → felismerés → döntés. Lokális műveletek ismételt alkalmazásával komplex (akár globális hatású) eljárások építhetők fel (térkitöltés, csontváz).</p>
+<h2 id="egységes-morfológiai-szemlélet-strukturáló-elem--művelet-megadásával-📘">62. Egységes morfológiai szemlélet: strukturáló elem + művelet megadásával 📘</h2>
+<p>Minden morfológiai eljárás megadható két dologgal:</p>
+<ol>
+<li>a <strong>strukturáló elemmel (SE)</strong> (alak, méret, origó, objektum/háttér/„mindegy” elemek),</li>
+<li>a <strong>művelettel / illeszkedési szabállyal</strong>: hogyan számolunk az SE és a kép átfedéséből az origóhoz tartozó kimeneti pixelt.</li>
+</ol>
+
+<table>
+<thead>
+<tr>
+<th>Szabály</th>
+<th>Művelet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIT</td>
+<td><strong>erózió</strong></td>
+</tr>
+<tr>
+<td>HIT</td>
+<td><strong>dilatáció</strong></td>
+</tr>
+<tr>
+<td>FIT + MISS (objektum és háttér egyszerre, két SE)</td>
+<td><strong>Hit-or-Miss transzformáció</strong></td>
+</tr>
+<tr>
+<td>sorozat</td>
+<td>nyitás = erózió + dilatáció; zárás = dilatáció + erózió; kontúr, térkitöltés, vékonyítás, csontváz…</td>
+</tr>
+</tbody>
+</table><p>Az SE és a művelet változtatásával ugyanazzal a keretrendszerrel szűrést, alakdetektálást, jellemzőkinyerést is végzünk (pl. különböző SE-vel sarok- vagy végpontkereső, korong SE-vel kerek foltok).</p>
+<h2 id="bináris-morfológiai-alap-algoritmusok-hitfit-erózió--dilatáció-📘">63. Bináris morfológiai alap algoritmusok: Hit/Fit, Erózió / dilatáció 📘</h2>
+<p><strong>Erózió (A ⊖ B)</strong> – alapja a <strong>FIT</strong>:</p>
+<ul>
+<li>Az (x,y) kimeneti pixel 1, ha az SE (origója (x,y)-ban) <strong>minden objektumpixele az A objektumpixeleivel fedésben van</strong>, egyébként 0.</li>
+<li>Hatás: <strong>zsugorítja, vékonyítja</strong> az objektumot („kívülről befelé”); törli a kis külső zajokat és a vékony elemeket (az SE-nél vékonyabb vonalakat, kisebb objektumokat); <strong>növeli az objektum belsejében lévő üregeket.</strong> Ismétléssel tovább zsugorodik.</li>
+</ul>
+<p><strong>Dilatáció (A ⊕ B)</strong> – alapja a <strong>HIT</strong>:</p>
+<ul>
+<li>Az (x,y) pixel 1, ha az SE <strong>tükrözöttjének legalább egy pixele</strong> átlapol A megfelelő pixelével. (Középpontosan szimmetrikus SE-nél a tükrözött azonos az eredetivel.)</li>
+<li>Hatás: <strong>növeszti, tágítja</strong> az objektumot; kitölti a töredezett széleket, szűkíti/eltünteti a kis üregeket; a külső kis zajfoltokat is növeli.</li>
+</ul>
+<p><strong>Dualitás:</strong> az A eróziója B-vel = a háttér (Aᶜ) dilatációja B̂-vel (szimmetrikus SE-nél B-vel), és fordítva: (A ⊖ B)ᶜ = Aᶜ ⊕ B̂.</p>
+<h2 id="idempotens-műveletek.-nyitás-és-zárás-📘">64. Idempotens műveletek. Nyitás és zárás 📘</h2>
+<ul>
+<li><strong>Nyitás (A ∘ B)</strong> = <strong>erózió, majd dilatáció</strong> ugyanazzal az SE-vel. Geometria: az összes olyan B_z uniója, amely az A-ban van (az SE „belülről legurul”). Hatás: megnyitja a völgyet, simítja a kontúrt, eltünteti a kiemelkedést és a vékony kapcsolatokat, külső zajokat töröl (az SE méretétől függően), szétválasztja az összeérő képelemeket, a képen belüli üregeket változatlanul hagyja.</li>
+<li><strong>Zárás (A • B)</strong> = <strong>dilatáció, majd erózió.</strong> Geometria: az összes olyan B_z unióinak komplementere, amelyek A-val diszjunktak. Hatás: megerősíti a keskeny hidakat, kitölti a lyukakat és hiányosságokat (az SE méretétől függően), legörbíti az éleket.</li>
+<li><strong>Idempotencia:</strong> a nyitás és a zárás <strong>idempotens művelet</strong>, ismételt alkalmazásuk ugyanazzal az SE-vel már nem változtat: (A ∘ B) ∘ B = A ∘ B, (A • B) • B = A • B. (Az erózió és a dilatáció ismétlése viszont tovább zsugorít/növeszt.) Ezért a kétszeri nyitás ≠ „két erózió majd két dilatáció”, az utóbbi nagyobb SE-nek felel meg.</li>
+<li>Nyitás és zárás a dualitás miatt egymás komplementerei: (A • B)ᶜ = Aᶜ ∘ B̂. Nyitás: anti-extenzív (A∘B ⊆ A), zárás: extenzív (A ⊆ A•B).</li>
+<li><strong>Morfológiai szűrés:</strong> erózió (kis külső zajok törlése) → dilatáció (a megmaradt tárgy visszanövesztése) → dilatáció (kis üregek eltűntetése) → erózió (az objektum „helyreállítása”). Azaz nyitás, majd zárás.</li>
+</ul>
+<h2 id="hogyan-emelné-ki-egy-bináris-régió-kontúrját-morfológiai-alapműveletekkel-📘">65. Hogyan emelné ki egy bináris régió kontúrját morfológiai alapműveletekkel? 📘</h2>
+<p><strong>Határvonal-előállítás (boundary extraction):</strong></p>
+<pre><code>β(A) = A − (A ⊖ B)
+</code></pre>
+<p>azaz az eredeti képből kivonjuk az eróziót. <strong>B = 3×3-as SE</strong> esetén (8-szomszédság) 1 pixel szélességű határvonalat kapunk.</p>
+<p>Alternatívák (diasor):</p>
+<ul>
+<li><strong>dilatációval:</strong> (A ⊕ B) − A (külső határ);</li>
+<li><strong>A ⊕ B XOR A</strong>, vagy <strong>¬A AND dilatált A</strong> (a dilatált kép és az eredeti között kizáró VAGY / az invertált kép és a dilatált kép ÉS művelete).</li>
+</ul>
+<h2 id="a-hit-and-miss-algoritmus-és-alkalmazhatósága-📘">66. A Hit and Miss algoritmus és alkalmazhatósága 📘</h2>
+<p><strong>Hit-or-Miss transzformáció (HMT):</strong> egy objektum (vagy a háttér) adott <strong>pontjának / pixelkonfigurációjának azonosítása, detektálása</strong>.</p>
+<ul>
+<li>Két SE-t használunk: B₁ (az objektum alakját keresi) és B₂ (a háttér alakját, azaz az objektum környezetét).</li>
+<li>Az <strong>erózió kétszer</strong>: A ⊖ B₁ (az objektum erodálása) és Aᶜ ⊖ B₂ (a komplementer erodálása); majd <strong>a két eredmény metszete</strong>:</li>
+</ul>
+<pre><code>A ⊛ B = (A ⊖ B₁) ∩ (Aᶜ ⊖ B₂)
+</code></pre>
+<ul>
+<li>Összetett SE-vel (objektumelemek 1, háttérelemek 0, „mindegy” x) egyetlen menetben is megoldható.</li>
+<li>Az eredmény csak azokon a helyeken 1, ahol az objektum <strong>és</strong> a háttér is pontosan a megkívánt mintázatot adja.</li>
+</ul>
+<p><strong>Alkalmazás:</strong> adott alakzat (pl. a D alakzat középpontja a diasor példájában) megtalálása, <strong>sarkok</strong> (pl. jobb felső), <strong>szélek</strong>, <strong>izolált pontok</strong>, <strong>belső üregek</strong> detektálása; <strong>végpontok</strong> a vonalakon; és alapja az összetett eljárásoknak: <strong>vékonyítás, vastagítás, csontváz, konvex burok</strong> (forgatott SE-sorozattal).</p>
+<h2 id="csontváz-algoritmusok-bináris-képeken.-műveletek-egyszerű--nem-egyszerű-pontokon-📘-csontváz--🧠-egyszerű-pont">67. Csontváz algoritmusok bináris képeken. Műveletek egyszerű / nem egyszerű pontokon 📘 (csontváz) / 🧠 (egyszerű pont)</h2>
+<p><strong>Csontváz (skeleton):</strong> az alakzat vékony (1 pixel széles) „váza”, amely megőrzi az alakzat topológiáját és alakjának lényegét (a középvonalak, a legnagyobb beírt körök középpontjainak halmaza).</p>
+<p><strong>1. Morfológiai csontváz (Lantuéjoul) – diasor:</strong> válasszunk SE-t (B)-t. Az A képet B-vel k-szor egymás után erodáljuk; ezt nyitjuk B-vel, és a nyitott képet <strong>kivonjuk az erodáltból</strong>; végül az összes k-ra összegezzük (unió):</p>
+<pre><code>S_k(A) = (A ⊖ kB) − [(A ⊖ kB) ∘ B]        S(A) = ⋃_{k=0}^{K} S_k(A)
+K = max{ k | (A ⊖ kB) ≠ ∅ }
+</code></pre>
+<p><strong>Rekonstrukció</strong> a csontvázból: az S_k(A) halmazokat k-szor dilatáljuk B-vel és az eredményeket összegezzük: A = ⋃ₖ (S_k(A) ⊕ kB). (A csontváz és a hozzá tartozó erózió-lépésszám az alakzatot veszteségmentesen leírja.)</p>
+<p><strong>2. Vékonyítás (thinning):</strong> a vékonyítás <strong>HMT-n alapul</strong>: A ⊗ B = A − (A ⊛ B), forgatássorozat SE-kkel (8 irány) ismételve, amíg változik a kép; az eredmény 1 pixeles vonal. A <strong>vastagítás</strong> az inverze (Aᶜ vékonyítása, majd komplementerezés).</p>
+<p><strong>3. Egyszerű / nem egyszerű pontok 🧠:</strong> a vékonyító (csontváz-) algoritmusok iteratívan pixeleket törölnek a kontúrról, de a <strong>topológiát meg kell őrizni</strong>.</p>
+<ul>
+<li><strong>Egyszerű pont:</strong> olyan objektumpont, amelynek <strong>törlése nem változtatja meg a kép topológiáját</strong>: nem szakít szét komponenst, nem hoz létre/szüntet meg lyukat. 8-szomszédság esetén egy pont egyszerű, ha a 8-szomszédságában lévő objektumpontok <strong>pontosan egy összefüggő komponenst</strong> alkotnak (és van háttérszomszédja, vagyis kontúrpont), azaz a „kapcsolódási szám” (crossing number) 1.</li>
+<li><strong>Nem egyszerű pont:</strong> a törlése megváltoztatná az összefüggőséget (vékony híd, kétpixeles vonal közepe, belső pont, amely a lyuk körvonalát tartja) → <strong>nem törölhető</strong>.</li>
+<li><strong>Végpont:</strong> vonal végén lévő pont (1 szomszéd), egyszerű, de <strong>nem töröljük</strong>, hogy a váz hossza ne csökkenjen.</li>
+<li>Algoritmus: ismételten töröljük azokat a kontúrpontokat, amelyek <strong>egyszerű pontok és nem végpontok</strong> (párhuzamos algoritmusoknál 2–4 részlépésben, irányonként, hogy az egypixeles vonalak ne tűnjenek el, pl. Zhang–Suen); ha egy menetben nem törlünk több pontot, kész a csontváz.</li>
+<li>Alkalmazás: karakterfelismerés, szemfenéki erek rajzolata (cukorbetegség, vérnyomás diagnózisa), alakleírás.</li>
+</ul>
+<hr>
+<h1 id="mély-tanulás">7. Mély tanulás</h1>
+<h2 id="mi-a-különbség-és-a-kapcsolat-mesterséges-intelligencia-gépi-tanulás-mélytanulás-📘">68. Mi a különbség és a kapcsolat: mesterséges intelligencia, gépi tanulás, mélytanulás? 📘</h2>
+<p>Egymásba ágyazott fogalmak:</p>
+<pre><code>Mesterséges intelligencia (AI)  ⊃  Gépi tanulás (ML)  ⊃  Mélytanulás (DL)
+</code></pre>
+<ul>
+<li><strong>Mesterséges intelligencia:</strong> a legtágabb fogalom; minden módszer, amellyel a gép „intelligens” feladatot old meg. Története: <strong>szakértői rendszerek</strong> (GOFAI – Good Old-Fashioned AI, 1950–80-as évek; kézzel írt szabályok, döntési fák). Neumann János: bármit meg lehet építeni, ha pontosan megmondjuk, mit nem tud a gép.</li>
+<li><strong>Gépi tanulás (1980-as évektől):</strong> az AI egy ága; <strong>adatokból tanul</strong> mintázatokat, szabályszerűségeket, általában <strong>kézzel (felügyelten) kiemelt jellemzőkkel</strong>. Nem feltétlenül neurális háló (pl. SVM, döntési fa, k-means).</li>
+<li><strong>Mélytanulás (2010-es évektől):</strong> a gépi tanulás egy ága; <strong>többrétegű neurális hálók</strong>, óriási adatmennyiségen, a jellemzőket <strong>automatikusan tanulja</strong> (end-to-end). Feltételei: GPU, big data. A 2020-as években vizuális transzformerek, nyelvi modellek.</li>
+</ul>
+<p>Fő különbség: a klasszikus képfeldolgozás/ML a jellemzőket <strong>kézzel tervezi</strong>, a mélytanulás <strong>megtanulja</strong> őket. Ez oldja meg a „szemantikus gát” problémáját (megvilágítás, deformáció, takarás, osztályon belüli variáció nehézségei). A neurális hálóknak a gyártásban, orvosi képfeldolgozásban nagy szerepük van.</p>
+<h2 id="milyen-műveletet-valósít-meg-egy-perceptron-és-egy-lineáris-réteg-📘">69. Milyen műveletet valósít meg egy perceptron és egy lineáris réteg? 📘</h2>
+<p><strong>Perceptron (neuron):</strong> a bemenetek <strong>súlyozott összegét</strong> számolja, majd egy nemlineáris aktivációs függvényen (σ) vezeti át:</p>
+<pre><code>y = σ( Σᵢ wᵢ·xᵢ + b ) = σ( wᵀx + b )
+</code></pre>
+<p>Geometriailag egy <strong>hipersíkkal</strong> osztja ketté a bemeneti teret (lineáris osztályozó), a σ (pl. szigmoid, ReLU) adja a kimenet jellegét.</p>
+<p><strong>Lineáris (teljesen összekötött, fully connected) réteg:</strong> több perceptron <strong>párhuzamosan</strong>, mátrix–vektor szorzás, nemlinearitás nélkül:</p>
+<pre><code>y = W·x + b          (W: kimenetek × bemenetek súlymátrix, b: eltolás)
+</code></pre>
+<p>Egy MLP (Multilayer Perceptron): f(x, W) = W₂·σ(W₁·x). Nemlinearitás nélkül a lineáris rétegek sorozata egyetlen lineáris leképezéssel egyenértékű. A 2 rétegű szigmoidos MLP <strong>univerzális approximátor</strong>: minden „szép” (kompakt halmazon folytonos) függvényt tetszőleges pontossággal közelít, ha a rejtett neuronok száma elég nagy.</p>
+<h2 id="milyen-célra-használna-konvolúciós-neurális-hálózatot-📘">70. Milyen célra használna konvolúciós neurális hálózatot? 📘</h2>
+<p><strong>Képi (térbeli struktúrájú) adatok feldolgozására</strong>; a konvolúciós réteg <strong>tanulható szűrőkkel jellemzőket detektál</strong> (élek, textúrák → egyre magasabb szintű alakzatok), megosztott súlyokkal (kevés paraméter) és eltolásinvarianciával.</p>
+<p>Feladatok (diasor):</p>
+<ul>
+<li><strong>osztályozás</strong> (kép → osztály, pl. „macska”),</li>
+<li><strong>szegmentáció</strong> (pixelenkénti osztályozás),</li>
+<li><strong>detekció / lokalizáció</strong> (osztály + befoglaló téglalap; pl. YOLO),</li>
+<li><strong>képfeliratozás</strong>, videóosztályozás (CNN + RNN),</li>
+<li>orvosi képelemzés (plakk-szegmentálás CT-n), ipari ellenőrzés, autonóm járművek.</li>
+</ul>
+<p>Felépítés: Conv → nemlinearitás (ReLU) → (BatchNorm) → Pool, ezek ismétlése, a végén Linear réteg(ek) és a költségfüggvény (Loss). A konvolúciós réteg: pl. 10 db 3×5×5-ös szűrő, 3 csatornás képre 10 csatornás jellemzőtérképet ad.</p>
+<h2 id="mi-a-pooling-és-a-nemlinearitás-használatának-célja-📘">71. Mi a pooling és a nemlinearitás használatának célja? 📘</h2>
+<p><strong>Pooling (leskálázás):</strong> a jellemzőtérkép felbontását csökkenti (pl. 2×2-es ablak): <strong>max pooling</strong> (a maximum), <strong>average pooling</strong> (átlag); létezik tanuló leskálázás is (konvolúció stride-dal).</p>
+<ul>
+<li>Célja: <strong>kevesebb számítás és memória</strong>, <strong>nagyobb receptív mező</strong> (a mélyebb rétegek nagyobb képrészt látnak), <strong>kisebb eltolás-érzékenység</strong> (invariancia kis eltolásokra), és a lényeges jellemzők megtartása; csökkenti az overfittinget.</li>
+</ul>
+<p><strong>Nemlinearitás (aktivációs függvény, pl. ReLU):</strong></p>
+<ul>
+<li>Nemlinearitás nélkül a rétegek egymásutánja egyetlen lineáris leképezéssel lenne egyenértékű, a mélység semmit nem adna. Csak a nemlineáris aktiváció teszi lehetővé <strong>bonyolult függvények</strong> közelítését (univerzális approximáció).</li>
+<li><strong>ReLU:</strong> ReLU(x) = max(0, x); deriváltja 1 (x &gt; 0) vagy 0 (x ≤ 0). Olcsón számítható, a leggyakrabban használt, a gradiens nem tűnik el pozitív tartományban (még ez is „beragadhat”, de általában nem gond).</li>
+</ul>
+<h2 id="mi-az-overfitting-milyen-módszerekkel-kerülhető-el-📘">72. Mi az overfitting? Milyen módszerekkel kerülhető el? 📘</h2>
+<p><strong>Overfitting (túltanulás, „magolás”):</strong> a modell a tanítóadatot <strong>megtanulja (bemagolja)</strong>, zajjal együtt, így a tanítóhalmazon kiváló, de <strong>új (nem látott) adatokon gyenge</strong> a teljesítménye (nem általánosít). Tévedni emberi dolog, matematikai szükségszerűség: a modellnek általánosítania kell. Jele: a tanító hiba tovább csökken, a validációs hiba elkezd nőni.</p>
+<p><strong>Elkerülése / csökkentése (diasor):</strong></p>
+<ul>
+<li><strong>Regularizáció:</strong> a komplexitás büntetése (pl. L2/L1 súlybüntetés a költségfüggvényben).</li>
+<li><strong>Adatbővítés (data augmentation):</strong> bármiféle véletlen képtranszformáció: eltolás, forgatás, tükrözés, színárnyalat/kontraszt/világosság változtatása, véletlen zaj.</li>
+<li><strong>Validációs halmaz</strong> a modell kiválasztására, megfelelő tanító / validációs / teszt szétválasztás.</li>
+<li>🧠 További: több tanítóadat, egyszerűbb (kisebb) modell, <strong>dropout</strong>, <strong>early stopping</strong> (a validációs hiba minimumánál megállás), batch normalizáció, modell-együttesek.</li>
+</ul>
+<h2 id="mi-a-felügyelt-tanulás-milyen-részekre-bontjuk-fel-a-rendelkezésre-álló-adatbázist-📘">73. Mi a felügyelt tanulás? Milyen részekre bontjuk fel a rendelkezésre álló adatbázist? 📘</h2>
+<p><strong>Felügyelt (supervised) tanulás:</strong> adott egy <strong>címkézett adatbázis</strong>: (x, y) párok (bemenet és elvárt kimenet). Egy f(ϑ, x) paraméteres modell paramétereit (ϑ) úgy tanítjuk, hogy a kimenet minél jobban közelítse y-t: veszteségfüggvény (pl. L = Σ(ŷᵢ − yᵢ)²) minimalizálása <strong>gradiens módszerrel</strong> (minibatch, tanulási ráta η, ΔW = −η·∂L/∂W; momentummal a lokális minimumokból is kigördülhet; a gradienst <strong>backpropagation</strong> számítja láncszabállyal).</p>
+<p><strong>Az adatbázis felosztása:</strong></p>
+<ul>
+<li><strong>Tanító halmaz (train): ~70–80 %</strong> – ezen tanítjuk a paramétereket;</li>
+<li><strong>Validációs halmaz (val): ~10–20 %</strong> – a hiperparaméterek hangolására, overfitting figyelésére, modellválasztásra;</li>
+<li><strong>Teszt halmaz (test): a maradék</strong> – a végső, <strong>új adatokon</strong> mért minőség becslésére (a tanítás során nem használjuk).</li>
+</ul>
+<h2 id="milyen-architektúrát-alkalmazna-szemantikus-szegmentációs-feladat-megoldására-📘">74. Milyen architektúrát alkalmazna szemantikus szegmentációs feladat megoldására? 📘</h2>
+<p><strong>Teljesen konvolúciós hálót (Fully Convolutional Network, FCN)</strong>, enkóder–dekóder felépítésben (pl. <strong>U-Net</strong>):</p>
+<ul>
+<li><strong>Enkóder:</strong> konvolúciós + pooling rétegek (a felbontás csökken, a jellemzők absztraktabbak, nagyobb a receptív mező),</li>
+<li><strong>Dekóder:</strong> <strong>felskálázás</strong> (upsampling): „unpooling” (a pooling megjegyzi a maximum helyét), transzponált konvolúció, interpoláció,</li>
+<li><strong>Skip (átugró) kapcsolatok:</strong> az enkóder nagy felbontású jellemzői közvetlenül a dekóderbe kerülnek („a közvetlen kapcsolatok segítenek, a felskálázott rész kap nagy felbontású infót”),</li>
+<li>A kimenet: pixelenkénti osztályvalószínűség (a bemenettel azonos felbontású osztálytérkép), a költség pixelenkénti keresztentrópia.</li>
+<li>Előnye a hagyományos osztályozó CNN-nel szemben: nincs teljesen összekötött réteg, bármilyen méretű képre működik, és megőrzi a téri információt.</li>
+</ul>
+<p>Mély hálókhoz (hatékony tanítás): reziduális blokk (F(x) + x, a gradiensek nem tűnnek el), batch normalizáció, Inception-modul (1×1-es bottleneck). Detekcióhoz (nem szegmentáció) YOLO.</p>
+<h2 id="hogyan-lehet-dinamikát-pl.-időbeliség-értelmezni-egy-neurális-hálóval-📘">75. Hogyan lehet dinamikát (pl. időbeliség) értelmezni egy neurális hálóval? 📘</h2>
+<p><strong>Rekurrens neurális hálóval (RNN):</strong> a háló rejtett állapotot (hₜ) visz át az időlépések között, <strong>ugyanaz a függvény (ugyanaz a W) hívódik minden időpillanatban</strong>:</p>
+<pre><code>hₜ = tanh( W_hh·hₜ₋₁ + W_xh·xₜ )          yₜ = W_hy·hₜ
+</code></pre>
+<p>Felhasználási módok: egy a sokhoz (kép → felirat), sok az egyhez (hangulatosztályozás, videóosztályozás), sok a sokhoz (gépi fordítás), egyből sok, a „vanilla” egy-egy.</p>
+<ul>
+<li><strong>Probléma:</strong> a gradiens a visszaterjesztésnél az időben eltűnik/felrobban.</li>
+<li><strong>LSTM cella:</strong> kapuk (input gate: írjunk-e a cellába; forget gate: töröljünk-e; output gate: mennyit adjunk ki) és cellaállapot: cₜ = f ⊙ cₜ₋₁ + i ⊙ g, hₜ = o ⊙ tanh(cₜ). Hosszú távú függéseket is megőriz.</li>
+<li><strong>Figyelem (attention, „puha figyelem”):</strong> a háló dinamikusan választja, hogy a jellemzőtérkép melyik részére figyel az egyes időlépéseknél (pl. képfeliratozásnál a szó generálásakor a képrégióra).</li>
+<li>🧠 Alternatívák: időbeli (3D/1D) konvolúció, transformer (önfigyelem).</li>
+</ul>
+<h2 id="mik-a-neurális-háló-alkalmazásakor-a-hagyományos-és-hiperparaméterek-mik-a-különbségek-📘">76. Mik a neurális háló alkalmazásakor a hagyományos és hiperparaméterek? Mik a különbségek? 📘</h2>
+<ul>
+<li><strong>Hagyományos paraméterek:</strong> a háló <strong>tanulható súlyai és eltolásai</strong> (W, b). Értéküket a <strong>tanítás határozza meg</strong> a gradiens módszerrel (backpropagation), a tanítóadatból.</li>
+<li><strong>Hiperparaméterek:</strong> a tanítás és az architektúra <strong>beállításai, amelyeket nem a gradiens-alapú tanítás állít be</strong>, hanem a fejlesztő választja meg: tanulási ráta, batch méret, momentum, epochok száma, rétegek száma és szélessége, konvolúciós szűrők száma és mérete, aktivációs függvény, regularizáció erőssége, adatbővítés beállításai, optimalizáló.</li>
+</ul>
+<p><strong>Különbség:</strong> a paramétereket a modell tanulja a tanítóhalmazon; a hiperparamétereket kívülről adjuk meg, keressük a <strong>validációs halmazon</strong> mért teljesítmény alapján (a teszthalmazt nem használjuk hozzá). A hiperparaméterek száma kicsi, kiértékelésük (egy teljes tanítás) drága. Legfontosabb a tanulási ráta (túl kicsi: lassú; túl nagy: divergál, instabil).</p>
+<h2 id="milyen-módszerrel-határozná-meg-a-hiperparamétereket-📘">77. Milyen módszerrel határozná meg a hiperparamétereket? 📘</h2>
+<ul>
+<li><strong>Validációs halmaz:</strong> a jelölt hiperparaméter-beállításokkal tanítunk, és a validációs teljesítmény alapján választunk (a teszthalmazt nem érintjük).</li>
+<li><strong>Rácskeresés (grid search)</strong> és <strong>véletlen keresés (random search)</strong>; a véletlen keresés gyakran hatékonyabb, ha csak néhány hiperparaméter számít.</li>
+<li><strong>Bayes-optimalizáció (diasor):</strong> a validációs hibát egy valószínűségi helyettesítő modellel (pl. Gauss-folyamat) közelíti, és egy akvizíciós függvény (várható javulás) alapján választja a következő kipróbálandó beállítást: kevesebb kiértékeléssel jut jó eredményre.</li>
+<li><strong>Tanulási ráta keresés:</strong> a legfontosabb paraméter, logaritmikus skálán vizsgáljuk (pl. 1e-1 … 1e-5), a tanulási görbék alapján.</li>
+<li>🧠 Gyakorlati: durva→finom keresés, korai leállítás a rossz jelöltekre, keresztvalidáció kis adathalmaznál, normalizáció (a hálózat jó inicializálása, a rétegenkénti erősítés kezelése).</li>
+</ul>
+<h2 id="mik-a-megerősítéses-tanulás-nehézségei-milyen-módszereket-ismer-ezek-feloldására-🧠">78. Mik a megerősítéses tanulás nehézségei? Milyen módszereket ismer ezek feloldására? 🧠</h2>
+<blockquote>
+<p>A diasor a megerősítéses tanulást nem tartalmazza; az alábbi általános tudás.</p>
+</blockquote>
+<p><strong>Megerősítéses tanulás (RL):</strong> egy ágens környezettel lép kölcsönhatásba; állapotot lát, akciót választ, <strong>jutalmat</strong> kap; célja a <strong>kumulált jutalom</strong> maximalizálása (policy, értékfüggvény Q/V tanulása). Nincs „helyes válasz” címke, mint a felügyelt tanulásnál.</p>
+<p><strong>Nehézségek és megoldások:</strong></p>
+
+<table>
+<thead>
+<tr>
+<th>Nehézség</th>
+<th>Lehetséges megoldás</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Ritka / késleltetett jutalom, hitelhozzárendelés</strong> (melyik akció tehet a jutalomról?)</td>
+<td>discount faktor (γ), temporal-difference tanulás, jutalom-formálás (reward shaping), hindsight experience replay, hierarchikus RL</td>
+</tr>
+<tr>
+<td><strong>Felfedezés vs kiaknázás</strong> (exploration–exploitation)</td>
+<td>ε-greedy, softmax, entrópia-regularizáció, zaj az akciókban, kíváncsiság-alapú belső jutalom</td>
+</tr>
+<tr>
+<td><strong>Nagy mintaigény</strong> (minta-hatékonyság)</td>
+<td>experience replay, model-based RL, off-policy tanulás, szimulátorok, transfer learning, előtanítás</td>
+</tr>
+<tr>
+<td><strong>Instabil tanítás</strong>, nem-stacionárius adat (az adat a policy-tól függ, korrelált minták)</td>
+<td>experience replay + célhálózat (DQN), trust region / clipping (TRPO, PPO), actor-critic, advantage</td>
+</tr>
+<tr>
+<td><strong>Nagy állapot-/akciótér</strong></td>
+<td>függvényapproximáció neurális hálóval (deep RL), folytonos akciókra policy gradient / DDPG / SAC</td>
+</tr>
+<tr>
+<td><strong>Jutalomfüggvény tervezése</strong> (rossz jutalom → nem kívánt viselkedés, reward hacking)</td>
+<td>gondos reward design, inverz RL, imitációs tanulás (demonstrációkból), emberi visszajelzés</td>
+</tr>
+<tr>
+<td><strong>Biztonság, valós környezet költsége</strong></td>
+<td>szimuláció, sim-to-real, domain randomization, korlátozott RL</td>
+</tr>
+</tbody>
+</table><h2 id="hogyan-működik-a-gan-architektúra-mire-használjuk-a-számítógépes-képfeldolgozásban-🧠-📘-említés">79. Hogyan működik a GAN architektúra? Mire használjuk a számítógépes képfeldolgozásban? 🧠 (+📘 említés)</h2>
+<p><strong>GAN (Generative Adversarial Network):</strong> két hálózat <strong>versenye</strong> (minimax játék):</p>
+<ul>
+<li><strong>Generátor (G):</strong> véletlen zajvektorból (z) mesterséges mintát (képet) állít elő: G(z).</li>
+<li><strong>Diszkriminátor (D):</strong> a valós (tanító) és a generált képet megkülönbözteti: D(x) ∈ [0,1] a „valódi” valószínűsége.</li>
+</ul>
+<pre><code>min_G max_D  E_{x∼p_adat}[ log D(x) ] + E_{z∼p_z}[ log(1 − D(G(z))) ]
+</code></pre>
+<ul>
+<li>D célja minél jobban felismerni a hamisítványt; G célja D becsapása. Felváltva tanítjuk őket (gradienslépések); egyensúlyban G eloszlása közelíti a valós adateloszlást.</li>
+<li>Nehézségek: instabil tanítás, mode collapse (G csak kevés változatot állít elő).</li>
+</ul>
+<p><strong>Alkalmazások a képfeldolgozásban:</strong></p>
+<ul>
+<li>új, realisztikus <strong>képek generálása</strong>, adatbővítés (ritka esetekre, orvosi képek),</li>
+<li><strong>szuperfelbontás</strong>, zajmentesítés, képjavítás, hiányzó részek kitöltése (inpainting),</li>
+<li><strong>kép-kép fordítás</strong> (pix2pix, CycleGAN: nappal↔éjszaka, térkép↔műholdkép, stílusátvitel),</li>
+<li><strong>anomália-detektálás</strong>,</li>
+<li>orvosi képalkotás: modalitások közti átalakítás (MR↔CT), szintetikus adatok.</li>
+</ul>
+<p>Kockázat (a diasorban): GAN-nal orvosi felvételek hamisíthatók (daganat „beültetése” vagy eltávolítása CT-n/MR-en), ami megtéveszti a szakorvosokat és az AI-rendszereket is (2019-es kutatás).</p>
+<hr>
+<h1 id="függelék">8. Függelék</h1>
+<h2 id="a.-zh-minták-a-13.-hétről-orvosi-képfeldolgozás-📘">A. ZH-minták a 13. hétről (orvosi képfeldolgozás) 📘</h2>
+<p><strong>Rövid kérdés-példák (0,5 / 1 pont, pár szó vagy egy tőmondat):</strong></p>
+
+<table>
+<thead>
+<tr>
+<th>Kérdés</th>
+<th>Rövid válasz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A CT-rekonstrukcióban milyen előnyei vannak a Radon-transzformációnak a hagyományos eljárásokhoz képest?</td>
+<td><strong>Nem iteratív</strong> (egyszerű, közvetlen), az <strong>FFT</strong> algoritmussal <strong>gyorsítható</strong>; az iteratív ART-hoz képest nem kell egyenletrendszert iterálni. (Elv: egy kétváltozós függvény vetületeinek Fourier-transzformáltja a 2D Fourier-transzformált egy sugara/metszete, így a vetületekből az eredeti függvény visszaállítható.)</td>
+</tr>
+<tr>
+<td>Hogyan használható a Radon-transzformáció inverze terápiás célokra?</td>
+<td><strong>Radioterápia:</strong> a CT elvét megfordítjuk: a kívánt dózisból előállítjuk a több irányból adott sugárzási intenzitásokat (vetületeket), a hatás a célzott térfogatban összegződik, a környező szövetek kis dózist kapnak; mélyen fekvő daganatok is kezelhetők.</td>
+</tr>
+<tr>
+<td>Melyik képalkotó modalitás használ mechanikai rezgést a kép előállítására?</td>
+<td><strong>Ultrahang (UH).</strong></td>
+</tr>
+<tr>
+<td>Hogyan használható az ultrahang terápiás célokra?</td>
+<td>Nagyobb energiájú, alacsonyabb frekvenciájú UH hőt vagy mozgást visz a testbe: <strong>vesekő-zúzás</strong>, fogtisztítás, ciszták/tumorok kezelése, csontképzés stimulálása.</td>
+</tr>
+<tr>
+<td>Milyen előnyei vannak a digitális képfeldolgozásnak dermatoszkópos vizsgálatnál?</td>
+<td><strong>Anyajegytérkép</strong> készítése, időbeli <strong>összehasonlítás (progresszió mérése)</strong>, objektív, mérhető jellemzők (méret, alak, szín, kontúr), archiválás, automatikus minősítés.</td>
+</tr>
+</tbody>
+</table><p><strong>Összetettebb feladat – véralkotók elkülönítése mikroszkópos felvételen</strong> (vörösvértest, fehérvérsejt, vérlemezke; festés után vörös–ibolyakék árnyalatok):</p>
+<ol>
+<li><strong>Kritériumok</strong> (legalább 3): <strong>szín</strong>, <strong>méret</strong>, <strong>textúra</strong>, <strong>alak</strong>.</li>
+<li><strong>Eljárás</strong> (egy lehetséges):
+<ol>
+<li>intenzitás alapú <strong>simító szűrés</strong> (zajcsökkentés);</li>
+<li><strong>intenzitás-küszöbözés</strong> (vagy <strong>szín alapú szegmentálás</strong>: a sötétlila fehérvérsejtmagot elválasztja a vele érintkező pirosas vörösvértesttől);</li>
+<li><strong>morfológiai szűrés</strong> a zajméretű foltok eltüntetésére;</li>
+<li><strong>nyitás</strong> az összeérő foltok szétválasztására;</li>
+<li>a foltok <strong>méret/alak szerinti osztályozása</strong>: 5.1 morfológiai alapon (hit-or-miss), vagy 5.2 BLOB-területszámítás után <strong>statisztikai hisztogramon a csúcsok</strong> megkeresése, amelyek az egyes alakos elem típusokat azonosítják.</li>
+</ol>
+</li>
+<li><strong>Paraméterek meghatározása:</strong>
+<ul>
+<li>adott mikroszkópbeállításnál a <strong>méretintervallumok</strong> adottak;</li>
+<li>a <strong>küszöb</strong> a képhisztogram alapján;</li>
+<li>a <strong>morfológia SE-i</strong> tapasztalati úton (az adott beállítás méretéhez), körszerű objektumoknál tipikusan <strong>korong (disc)</strong>;</li>
+<li>a <strong>színek</strong> a festési eljárásból adódnak, ezek a szegmentálás homogenitási kritériumai.</li>
+</ul>
+</li>
+</ol>
+<h2 id="b.-az-orvosi-képalkotó-modalitások-rövid-összefoglalója-📘">B. Az orvosi képalkotó modalitások rövid összefoglalója 📘</h2>
+
+<table>
+<thead>
+<tr>
+<th>Modalitás</th>
+<th>Elv</th>
+<th>Fő jellemző</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Röntgen</strong></td>
+<td>nagy energiájú EM sugárzás áthatol, az elnyelődés a szövet denzitásától függ; vetületi kép</td>
+<td>gyors, olcsó, ionizál; kontrasztanyaggal (angiográfia)</td>
+</tr>
+<tr>
+<td><strong>CT</strong> (Hounsfield, 1971, Nobel 1979)</td>
+<td>azonos tengely körül készült 2D röntgenfelvételek sorozatából <strong>rekonstrukció</strong> (gyengítési együtthatók μ, lineáris egyenletrendszer; ART iteratív, vagy Radon/Fourier-alapú, FFT-vel gyorsítva)</td>
+<td>nagy felbontású anatómiai kép (~0,1 mm); képhibák: sugárkeményedés, fotonkiéhezés, részleges térfogat, alulmintavételezés, fémtárgy, mozgás</td>
+</tr>
+<tr>
+<td><strong>PET</strong></td>
+<td>beadott pozitronsugárzó (biológiailag aktív molekulába ágyazva): annihilációkor két 511 keV-es, ~180°-ban induló foton; <strong>koincidencia-detektor</strong> → a becsapódási pontokat összekötő egyenesek metszéspontja a forrás</td>
+<td><strong>funkcionális</strong> (metabolikus) kép, rosszabb felbontás</td>
+</tr>
+<tr>
+<td><strong>PET-CT</strong></td>
+<td>a két előnyét egyesíti, <strong>képregisztrációval</strong> (geometriai transzformáció a két kép között; nemlineáris: TPS, B-spline)</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>SPECT</strong></td>
+<td>közvetlen γ-sugárzók, több szögből 2D felvétel → 3D rekonstrukció</td>
+<td>olcsóbb, mint a PET, rosszabb felbontás</td>
+</tr>
+<tr>
+<td><strong>MRI</strong></td>
+<td>erős mágnestér polarizálja a H atommagokat, gradiens mezővel gerjesztés (rezonancia), a visszasugárzott jel (T1, T2 relaxáció) → kép; a víz mennyiségéről ad információt</td>
+<td>nem ionizál, kiváló lágyrész-kontraszt; képhibák: mozgás, fémek, kémiai eltolódás</td>
+</tr>
+<tr>
+<td><strong>Ultrahang (UH)</strong></td>
+<td>mechanikai rezgés (&gt; 20 kHz, diagnosztikai 2–20 MHz), az akusztikus impedancia határán visszaverődik; impedanciaillesztés gél</td>
+<td>nem ionizál, olcsó, gyors; <strong>Doppler-UH</strong> (áramlási sebesség); terápia: vesekő-zúzás stb.; képhibák: árnyék, többszörös visszaverődés</td>
+</tr>
+<tr>
+<td><strong>Hőkamera (IR)</strong></td>
+<td>saját testhő infravörös képe</td>
+<td>fájdalommentes, nem invazív, a diagnózist más módszerrel meg kell erősíteni</td>
+</tr>
+<tr>
+<td><strong>Mikroszkóp / endoszkópok</strong></td>
+<td>fény- és elektronmikroszkóp, endoszkóp, kapszula-endoszkóp, dermatoszkóp stb.</td>
+<td>digitális változatok: archiválás, összehasonlítás</td>
+</tr>
+</tbody>
+</table><p><strong>Orvosi képfeldolgozási példák a diasorból:</strong> szegmentálás (régiónövesztés, split and merge, aktív kontúr / <strong>snake</strong>: a kontúr iteratívan rásimul az élre, explicit vagy implicit/level set forma), sejtszámlálás (nyitás/feltételes erózió az összenőtt foltok szétválasztására), szkeletonizálás (szemfenéki erek), mozgáskövetés, AI/mélytanulás (koszorúér-plakk szegmentálás: kézzel 35–40 perc, DL-lel kb. 5 s). <strong>AI-kockázatok:</strong> téves diagnózis, adat- és populációs torzítás (bias, dataset shift), „fekete doboz”, automation bias, reprodukálhatóság, adatvédelem, jogi felelősség, ritka betegségek, hallucináció, GAN-os hamisítás.</p>
+<h2 id="c.-űrtávérzékelés-–-a-legfontosabb-gondolatok-📘">C. Űrtávérzékelés – a legfontosabb gondolatok 📘</h2>
+<ul>
+<li><strong>Távérzékelés:</strong> adatnyerés az objektummal való közvetlen fizikai kapcsolat nélkül (hang-, anyaghullám, anyagáram, <strong>elektromágneses sugárzás</strong> érzékelése).</li>
+<li><strong>Wien-törvény:</strong> λ_max = 2898 / T (μm, K); a Nap ~5800 K, maximum ≈ 0,55 μm. A Nap energiájának 44%-a látható, 37%-a közeli IR; a felszínre jutó napfény 83%-a látható tartományú. A földfelszínre érkező sugárzás a légkör <strong>transzmissziós ablakain</strong> át jut.</li>
+<li><strong>Spektrális reflektancia (spektrális görbe):</strong> az anyagok eltérően verik vissza, nyelik el vagy engedik át az egyes hullámhosszakat → anyagazonosítás (fű vs műfű: látható + közeli IR), növényállapot (klorofill, víz, nitrogén).</li>
+<li><strong>Pályák:</strong> LEO 300–2000 km, MEO 2000–36 000 km, <strong>geostacionárius</strong> ~36 000 km (az Egyenlítő fölött, Földdel szinkron: gyengébb felbontás, folyamatos megfigyelés); <strong>pásztázó, napszinkron</strong> műholdak (nagyobb felbontás, spektrális felbontás, visszatérési idő). Landsat 8 (11 csatorna, 705 km), Sentinel-2 (12 csatorna, 786 km). Magyar kisműholdak: MASAT-1 (2012), SMOG-P (2019), WREN-1 (2024).</li>
+<li><strong>Multispektrális / hiperspektrális</strong> képalkotás (keskeny sávok; hamis színezés), <strong>CCD</strong>, <strong>LiDAR/RADAR</strong>.</li>
+<li><strong>Alkalmazások:</strong> földmegfigyelés, felszínborítottság, mezőgazdaság (<strong>MePAR</strong>, CAPI támogatás-ellenőrzés), aszálytérképezés, időjárás/éghajlat-megfigyelés; <strong>GIS/térinformatika</strong>: modellezés, helymeghatározás (GNSS: min. 4 jel, INS; EOV vetület), adatnyerés, adatrendszerek, megjelenítés.</li>
+<li>Kármán-vonal ≈ 100 km; az ISS ~410 km magasan kering („mikrogravitáció” = szabadesés).</li>
+</ul>
+<h2 id="d.-gyors-képlet--és-fogalomgyűjtő">D. Gyors képlet- és fogalomgyűjtő</h2>
+
+<table>
+<thead>
+<tr>
+<th>Téma</th>
+<th>Képlet / kulcsszó</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shannon</td>
+<td>f_s &gt; 2·w_h</td>
+</tr>
+<tr>
+<td>Fourier</td>
+<td>F(u) = ∫ f(x)e^{−j2πux}dx;</td>
+</tr>
+<tr>
+<td>Téglaimpulzus FT</td>
+<td>A·T·sinc(πuT)·e^{−jπuT}</td>
+</tr>
+<tr>
+<td>Optimális kvantálás</td>
+<td>d_k = (r_k + r_{k+1})/2; r_k = súlypont</td>
+</tr>
+<tr>
+<td>Hisztogram-kiegyenlítés</td>
+<td>s = (L−1)∫₀ʳ p_r(w)dw</td>
+</tr>
+<tr>
+<td>Homomorf szűrés</td>
+<td>ln → FT → H → IFT → exp</td>
+</tr>
+<tr>
+<td>Optimális küszöb</td>
+<td>P₁p₁(T) = P₂p₂(T); σ₁=σ₂: T = (μ₁+μ₂)/2 + σ²/(μ₁−μ₂)·ln(P₂/P₁)</td>
+</tr>
+<tr>
+<td>Lambert</td>
+<td>I = ρ·n·s, n = (f_x, f_y, −1)/√(f_x²+f_y²+1)</td>
+</tr>
+<tr>
+<td>Hough</td>
+<td>r = x·cosθ + y·sinθ</td>
+</tr>
+<tr>
+<td>Optical flow</td>
+<td>Eₓu + E_yv + E_t = 0</td>
+</tr>
+<tr>
+<td>Lucas–Kanade</td>
+<td>v = (AᵀA)⁻¹Aᵀb</td>
+</tr>
+<tr>
+<td>Sztereó</td>
+<td>Z = f·b/(x₁ − x₂)</td>
+</tr>
+<tr>
+<td>Mozgásalapú sztereó</td>
+<td>Z = b·r/D</td>
+</tr>
+<tr>
+<td>Erózió / dilatáció</td>
+<td>FIT / HIT; nyitás = ⊖ majd ⊕; zárás = ⊕ majd ⊖</td>
+</tr>
+<tr>
+<td>Kontúr</td>
+<td>β(A) = A − (A ⊖ B)</td>
+</tr>
+<tr>
+<td>HMT</td>
+<td>(A ⊖ B₁) ∩ (Aᶜ ⊖ B₂)</td>
+</tr>
+<tr>
+<td>Euler</td>
+<td>E = C − H</td>
+</tr>
+<tr>
+<td>RNN</td>
+<td>hₜ = tanh(W_hh hₜ₋₁ + W_xh xₜ)</td>
+</tr>
+<tr>
+<td>Adatfelosztás</td>
+<td>tanító 70–80%, validációs 10–20%, teszt a maradék</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
