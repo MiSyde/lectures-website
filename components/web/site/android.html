@@ -1,0 +1,1784 @@
+﻿<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Android</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<h1 id="android-fejlesztés-tanulójegyzet">Android fejlesztés tanulójegyzet</h1>
+<h2 id="tartalom">Tartalom</h2>
+<ol>
+<li><a href="#mobil-platformok-és-az-android-bevezetése">Mobil platformok és az Android bevezetése</a></li>
+<li><a href="#az-android-platform-szerkezete-és-eszközei">Az Android platform szerkezete és eszközei</a></li>
+<li><a href="#első-alkalmazás-eseménykezelés-viewbinding">Első alkalmazás, eseménykezelés, ViewBinding</a></li>
+<li><a href="#kotlin-alapok">Kotlin alapok</a></li>
+<li><a href="#projekt-felépítése-fordítás-apk">Projekt felépítése, fordítás, APK</a></li>
+<li><a href="#alkalmazás-komponensek-és-a-manifest">Alkalmazás komponensek és a Manifest</a></li>
+<li><a href="#erőforrások">Erőforrások</a></li>
+<li><a href="#activity-életciklus-és-back-stack">Activity életciklus és Back Stack</a></li>
+<li><a href="#felhasználói-felület-alapok-dp-sp-xml-layoutok">Felhasználói felület alapok (dp, sp, XML layoutok)</a></li>
+<li><a href="#jetpack-compose">Jetpack Compose</a></li>
+<li><a href="#state-state-hoisting-rekompozíció">State, State Hoisting, rekompozíció</a></li>
+<li><a href="#navigáció-compose-ban">Navigáció Compose-ban</a></li>
+<li><a href="#dialógusok-viewmodel-listák-todo-app">Dialógusok, ViewModel, listák, Todo app</a></li>
+<li><a href="#perzisztens-adattárolás">Perzisztens adattárolás</a></li>
+<li><a href="#szálkezelés">Szálkezelés</a></li>
+<li><a href="#futási-idejű-engedélyek">Futási idejű engedélyek</a></li>
+<li><a href="#intent-és-komponensek-közti-kommunikáció">Intent és komponensek közti kommunikáció</a></li>
+<li><a href="#contentprovider">ContentProvider</a></li>
+<li><a href="#compose-side-effect-ek">Compose Side Effect-ek</a></li>
+<li><a href="#broadcastreceiver">BroadcastReceiver</a></li>
+<li><a href="#hálózati-kommunikáció-http-json-retrofit">Hálózati kommunikáció, HTTP, JSON, Retrofit</a></li>
+<li><a href="#rövid-távú-és-alacsony-szintű-kommunikáció-nfc-bluetooth-tcp-udp">Rövid távú és alacsony szintű kommunikáció (NFC, Bluetooth, TCP, UDP)</a></li>
+<li><a href="#baas-firebase-push-értesítés">BaaS, Firebase, push értesítés</a></li>
+<li><a href="#service-komponens">Service komponens</a></li>
+<li><a href="#architektúra-és-szoftverfejlesztési-elvek">Architektúra és szoftverfejlesztési elvek</a></li>
+</ol>
+<hr>
+<h2 id="mobil-platformok-és-az-android-bevezetése">1. Mobil platformok és az Android bevezetése</h2>
+<h3 id="a-mobilpiac-szereplői">1.1 A mobilpiac szereplői</h3>
+<ul>
+<li><strong>Hálózati operátor:</strong> kiépíti és karbantartja a hálózatot (T-Mobile, Yettel, Vodafone).</li>
+<li><strong>Szolgáltatók:</strong> szolgáltatásokat nyújtanak (hang: VMNO, Skype, Google, alkalmazásfejlesztők).</li>
+<li><strong>Készülékgyártók:</strong> Apple, Samsung, Asus, Huawei, OnePlus, Xiaomi stb.</li>
+<li><strong>Felhasználók.</strong></li>
+</ul>
+<h3 id="platformok-röviden-történelmi-áttekintés">1.2 Platformok röviden (történelmi áttekintés)</h3>
+
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Jellemzők</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Symbian OS</strong></td>
+<td>Kifejezetten mobilra, erőforrásszegény készülékekre (gyenge CPU, kevés memória, akku). Magas rendelkezésre állás, natív C++ (korlátozott verzió), Qt, Java ME, Python</td>
+</tr>
+<tr>
+<td><strong>Java ME</strong></td>
+<td>Java család mobil változata, profilok (CLDC, MIDP) és opcionális csomagok (pl. JSR 205 Wireless Messaging API)</td>
+</tr>
+<tr>
+<td><strong>Python</strong></td>
+<td>Szkriptnyelv, interpreter futtatja, prototípusokhoz jó. Androidra: <strong>SL4A</strong> (Scripting Layer for Android)</td>
+</tr>
+<tr>
+<td><strong>Windows Mobile / Phone</strong></td>
+<td>Windows CE-re épült. WP7/8: live tile, Silverlight (C#, XAML), WP8 már nem CE. Windows 10 Mobile: UWP, desktop és mobil egyesülés</td>
+</tr>
+<tr>
+<td><strong>Maemo / MeeGo / Tizen</strong></td>
+<td>Linux alapú. Maemo 5: Nokia N900. MeeGo: Nokia N9. Tizen: Samsung és Intel mögötte, HTML5/JS appok, C/C++</td>
+</tr>
+<tr>
+<td><strong>iOS</strong></td>
+<td>Apple, kizárólag saját hardverre. Objective-C és <strong>Swift</strong>, Xcode. Központilag kontrollált terjesztés (App Store), multi-touch</td>
+</tr>
+<tr>
+<td><strong>Egyéb</strong></td>
+<td>Palm OS / WebOS, OpenMoko, BlackBerry (üzleti, push), Firefox OS, Ubuntu Phone, Sailfish</td>
+</tr>
+</tbody>
+</table><h3 id="az-android-keletkezése">1.3 Az Android keletkezése</h3>
+<ul>
+<li><strong>Android Inc.</strong> céget a Google 2005-ben vásárolta fel. 2007. november 5.: az <strong>Open Handset Alliance</strong> bejelentette az Androidot. 2008 végén jött az első készülék: <strong>HTC G1</strong> (T-Mobile).</li>
+<li><strong>Mi az Android?</strong> Egyrészt operációs rendszer (nem csak telefonra), másrészt az ezt futtató eszközök összessége.</li>
+<li><strong>A Google célja:</strong> nyílt forráskódú, rugalmas, könnyen alakítható rendszer, amelyre könnyű külső alkalmazásokat fejleszteni (a külsős szoftverek is hozzáférnek a rendszer erőforrásainak jelentős részéhez). <strong>Moduláris Linux kernel</strong> alapú, a kód nagy része Apache licenc alatt van.</li>
+<li><strong>Nem csak mobil:</strong> tablet, Android Wear, Android Auto / Automotive, TV (Google TV), ipari automatizálás, Android@Home.</li>
+<li><strong>Verziók:</strong> a kódnevek édességek (Cupcake, Donut, Eclair, Froyo, Gingerbread, Honeycomb, Ice Cream Sandwich, Jelly Bean, KitKat, Lollipop, Marshmallow, Nougat, Oreo, Pie), később Android 10, 11 … 16.
+<ul>
+<li>Egyes verziók között komoly API-különbségek lehetnek (éles törés pl. a 3.0-nál).</li>
+<li><strong>Fejlesztés előtt alaposan át kell gondolni a támogatott minimum verziót.</strong></li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="az-android-platform-szerkezete-és-eszközei">2. Az Android platform szerkezete és eszközei</h2>
+<h3 id="a-platform-rétegei-alulról-felfelé">2.1 A platform rétegei (alulról felfelé)</h3>
+<ol>
+<li><strong>Linux kernel:</strong> a hardver eszközmeghajtói (ezeket a gyártók készítik), memóriakezelés, folyamatok ütemezése, energiagazdálkodás.</li>
+<li><strong>Natív programkönyvtárak (C/C++):</strong> libc, SSL, SQLite stb.</li>
+<li><strong>Android Runtime (ART):</strong> a virtuális gép (régebben <strong>DVM</strong>, Dalvik Virtual Machine).</li>
+<li><strong>Java API framework és alkalmazások:</strong> Java (ma Kotlin) forrás, ez adja az Android „látható” részét.</li>
+</ol>
+<h3 id="a-virtuális-gép-és-a-.dex">2.2 A virtuális gép és a <code>.dex</code></h3>
+<ul>
+<li><strong>Nem kompatibilis a Sun/Oracle JVM-mel:</strong> más utasításkészlet, más bináris.</li>
+<li>A Java/Kotlin fordítás eredménye nem <code>.class</code> fájlok, hanem egy nagyobb <strong>Dalvik Executable (<code>.dex</code>)</strong>, amely általában kisebb, mert a több fájlban lévő konstansokat csak egyszer tartalmazza.</li>
+<li>A <strong>Java csak nyelvként</strong> jelenik meg.</li>
+<li>A VM akár teljesen elrejti a Linux fájlrendszert, csak az Android Runtime által biztosított fájlrendszert látjuk. Minden alkalmazás <strong>külön VM-példányban</strong> fut (ez is sandbox).</li>
+</ul>
+<h3 id="fejlesztői-eszközök">2.3 Fejlesztői eszközök</h3>
+
+<table>
+<thead>
+<tr>
+<th>Eszköz</th>
+<th>Szerep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Android SDK</strong></td>
+<td>fejlesztőeszközök, emulátor (AVD Manager), frissítés; Java, Kotlin</td>
+</tr>
+<tr>
+<td><strong>Android NDK</strong></td>
+<td>natív kód (C/C++) futtatása</td>
+</tr>
+<tr>
+<td><strong>Android ADK</strong></td>
+<td>tartozékgyártás támogatása (Android Open Accessory protocol, USB és Bluetooth)</td>
+</tr>
+<tr>
+<td><strong>Android Studio</strong></td>
+<td>2013-ban mutatták be (Google I/O), <strong>IntelliJ IDEA</strong> alapú, Windows/OSX/Linux, plugin, refaktor</td>
+</tr>
+<tr>
+<td><strong>Emulátor</strong></td>
+<td>teljes OS emulálása (lassabb), Ctrl+F11: orientáció; alternatíva: Genymotion</td>
+</tr>
+<tr>
+<td><strong>adb</strong></td>
+<td><code>platform-tools</code> része; emulátor és eszköz vezérlése (<code>adb shell</code>, <code>adb logcat</code>)</td>
+</tr>
+</tbody>
+</table><p><strong>Az SDK mappái:</strong> <code>add-ons/</code> (kiegészítők, pl. Google APIs), <code>docs/</code>, <code>platform-tools/</code> (adb), <code>platforms/</code> (platformverziók), <code>samples/</code>, <code>tools/</code> (verziófüggetlen eszközök).</p>
+<h3 id="tesztelés-valós-telefonon">2.4 Tesztelés valós telefonon</h3>
+<p>Fejlesztői mód bekapcsolása → <strong>USB debugging</strong> engedélyezése → összekötés és jóváhagyás.</p>
+<h3 id="logcat">2.5 LogCat</h3>
+<p>Rendszer debug kimenet. A beépített <code>Log</code> osztály szintjei: <code>v</code> (verbose), <code>d</code> (debug), <code>i</code> (info), <code>w</code> (warning), <code>e</code> (error).</p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin">Log<span class="token punctuation">.</span><span class="token function">i</span><span class="token punctuation">(</span><span class="token string">"MyActivity"</span><span class="token punctuation">,</span> <span class="token string">"Pozíció: <span class="token interpolation variable">$position</span>"</span><span class="token punctuation">)</span>
+</code></pre>
+<p>Fájlba irányítás: <code>adb logcat &gt; textfile.txt</code>.</p>
+<hr>
+<h2 id="első-alkalmazás-eseménykezelés-viewbinding">3. Első alkalmazás, eseménykezelés, ViewBinding</h2>
+<h3 id="kódból-felépített-ui-régi-stílus">3.1 Kódból felépített UI (régi stílus)</h3>
+<pre class=" language-java"><code class="prism  language-java"><span class="token keyword">public</span> <span class="token keyword">class</span> <span class="token class-name">HelloAndroid</span> <span class="token keyword">extends</span> <span class="token class-name">Activity</span> <span class="token punctuation">{</span>
+  <span class="token annotation punctuation">@Override</span>
+  <span class="token keyword">public</span> <span class="token keyword">void</span> <span class="token function">onCreate</span><span class="token punctuation">(</span>Bundle savedInstanceState<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token punctuation">)</span><span class="token punctuation">;</span>      <span class="token comment">// ősosztály implementációja</span>
+    TextView tv <span class="token operator">=</span> <span class="token keyword">new</span> <span class="token class-name">TextView</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    tv<span class="token punctuation">.</span><span class="token function">setText</span><span class="token punctuation">(</span><span class="token string">"Hello BME!"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">setContentView</span><span class="token punctuation">(</span>tv<span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h3 id="xml-alapú-ui">3.2 XML alapú UI</h3>
+<pre class=" language-xml"><code class="prism  language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>LinearLayout</span> <span class="token attr-name"><span class="token namespace">xmlns:</span>android</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>http://schemas.android.com/apk/res/android<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>match_parent<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>match_parent<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">android:</span>orientation</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>vertical<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  &lt;TextView android:id="@+id/tvHello"            <span class="token comment">&lt;!-- egyedi ID --&gt;</span>
+      android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:text="@string/hello" /&gt;
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>LinearLayout</span><span class="token punctuation">&gt;</span></span>
+</code></pre>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">class</span> MainActivity <span class="token operator">:</span> <span class="token function">AppCompatActivity</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token operator">:</span> Bundle<span class="token operator">?</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token punctuation">)</span>
+    <span class="token function">setContentView</span><span class="token punctuation">(</span>R<span class="token punctuation">.</span>layout<span class="token punctuation">.</span>activity_main<span class="token punctuation">)</span>                    <span class="token comment">// XML layout betöltése</span>
+    <span class="token keyword">val</span> tv <span class="token operator">=</span> findViewById<span class="token operator">&lt;</span>TextView<span class="token operator">&gt;</span><span class="token punctuation">(</span>R<span class="token punctuation">.</span>id<span class="token punctuation">.</span>tvHello<span class="token punctuation">)</span>             <span class="token comment">// UI komponens kikeresése ID alapján</span>
+    tv<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token string">"#"</span><span class="token punctuation">)</span>
+    tv<span class="token punctuation">.</span><span class="token function">setOnClickListener</span> <span class="token punctuation">{</span> tv<span class="token punctuation">.</span><span class="token function">append</span><span class="token punctuation">(</span><span class="token string">"\n--CLICKED--"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>      <span class="token comment">// lambda</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h3 id="eseménykezelő-megadása">3.3 Eseménykezelő megadása</h3>
+<ul>
+<li><strong>Lambdával:</strong> <code>setOnClickListener { ... }</code>.</li>
+<li><strong>Függvényreferenciával:</strong> <code>btn.setOnClickListener(::click)</code>, ahol <code>private fun click(view: View)</code>.</li>
+<li><strong>XML-ből:</strong> <code>android:onClick="click"</code> a layoutban, és a <code>fun click(view: View)</code> az Activity-ben.</li>
+</ul>
+<h3 id="view-binding">3.4 View Binding</h3>
+<ul>
+<li>A <strong><code>findViewById</code> (és a Kotlin synthetic) kiváltására.</strong> Bekapcsolás a modul <code>build.gradle</code>-jében:<pre class=" language-groovy"><code class="prism  language-groovy">buildFeatures <span class="token punctuation">{</span> viewBinding <span class="token boolean">true</span> <span class="token punctuation">}</span>
+</code></pre>
+</li>
+<li>Minden layouthoz <strong>binding osztály</strong> generálódik (<code>activity_main.xml</code> → <code>ActivityMainBinding</code>), amely referenciát tartalmaz minden ID-vel rendelkező View-hoz és a root-ra. Egy layout kizárható: <code>tools:viewBindingIgnore="true"</code>.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">private</span> <span class="token keyword">lateinit</span> <span class="token keyword">var</span> binding<span class="token operator">:</span> ActivityMainBinding
+<span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token operator">:</span> Bundle<span class="token operator">?</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token punctuation">)</span>
+  binding <span class="token operator">=</span> ActivityMainBinding<span class="token punctuation">.</span><span class="token function">inflate</span><span class="token punctuation">(</span>layoutInflater<span class="token punctuation">)</span>
+  <span class="token function">setContentView</span><span class="token punctuation">(</span>binding<span class="token punctuation">.</span>root<span class="token punctuation">)</span>
+  binding<span class="token punctuation">.</span>tvHello<span class="token punctuation">.</span>text <span class="token operator">=</span> <span class="token string">"DEMO"</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<hr>
+<h2 id="kotlin-alapok">4. Kotlin alapok</h2>
+<p><strong>Főbb jellemzők:</strong> JVM bájtkódra (vagy JavaScriptre) fordul, a meglévő Java API-k és könyvtárak használhatók, automatikus Java → Kotlin konverzió, <strong>null-safety</strong> (vége a NullPointerException korszaknak), a kód a nyelv alapos ismerete nélkül is jól olvasható.</p>
+<h3 id="val-és-var-string-sablonok">4.1 <code>val</code> és <code>var</code>, string sablonok</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">val</span> score<span class="token operator">:</span> Int <span class="token operator">=</span> <span class="token number">1</span>        <span class="token comment">// egyszeri értékadás (nem módosítható)</span>
+<span class="token keyword">val</span> idx <span class="token operator">=</span> <span class="token number">2</span>               <span class="token comment">// a típus elhagyható</span>
+<span class="token keyword">val</span> age<span class="token operator">:</span> Int<span class="token punctuation">;</span> age <span class="token operator">=</span> <span class="token number">3</span>     <span class="token comment">// későbbi értékadás (ha nincs azonnali, típus kell)</span>
+<span class="token keyword">var</span> points <span class="token operator">=</span> <span class="token number">0</span>            <span class="token comment">// módosítható</span>
+points <span class="token operator">+=</span> <span class="token number">1</span>
+<span class="token keyword">val</span> text <span class="token operator">=</span> <span class="token string">"<span class="token interpolation variable">$points</span> pont"</span>                           <span class="token comment">// string sablon</span>
+<span class="token keyword">val</span> t2 <span class="token operator">=</span> <span class="token string">"${text.replace("</span>pont<span class="token string">", "</span>volt<span class="token string">")} <span class="token interpolation variable">$points</span>"</span>  <span class="token comment">// kifejezés</span>
+</code></pre>
+<h3 id="null-kezelés">4.2 Null-kezelés</h3>
+
+<table>
+<thead>
+<tr>
+<th>Jelölés</th>
+<th>Jelentés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>var a: Int = null</code></td>
+<td><strong>hiba</strong>, alapból nem lehet null</td>
+</tr>
+<tr>
+<td><code>var a: Int? = null</code></td>
+<td><code>?</code> engedélyezi a null-t</td>
+</tr>
+<tr>
+<td><code>List&lt;String?&gt;</code></td>
+<td>lista, amelyben lehetnek null elemek</td>
+</tr>
+<tr>
+<td><code>List&lt;String&gt;?</code></td>
+<td>maga a lista lehet null</td>
+</tr>
+<tr>
+<td><code>List&lt;String?&gt;?</code></td>
+<td>mindkettő lehet null</td>
+</tr>
+<tr>
+<td><code>x?.inc()</code></td>
+<td><strong>biztonságos hívás</strong>: ha <code>x</code> null, nem hívódik meg</td>
+</tr>
+<tr>
+<td><code>x?.toString() ?: ""</code></td>
+<td><strong>Elvis operátor</strong>: ha null, az alapérték</td>
+</tr>
+<tr>
+<td><code>x!!.toString()</code></td>
+<td><strong>„double bang”</strong>: null esetén <code>KotlinNullPointerException</code></td>
+</tr>
+</tbody>
+</table><h3 id="függvények">4.3 Függvények</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">fun</span> <span class="token function">add</span><span class="token punctuation">(</span>a<span class="token operator">:</span> Int<span class="token punctuation">,</span> b<span class="token operator">:</span> Int<span class="token punctuation">)</span><span class="token operator">:</span> Int <span class="token punctuation">{</span> <span class="token keyword">return</span> a <span class="token operator">+</span> b <span class="token punctuation">}</span>
+<span class="token keyword">fun</span> <span class="token function">add</span><span class="token punctuation">(</span>a<span class="token operator">:</span> Int<span class="token punctuation">,</span> b<span class="token operator">:</span> Int<span class="token punctuation">)</span> <span class="token operator">=</span> a <span class="token operator">+</span> b                 <span class="token comment">// kifejezéstörzs, a visszatérési típus elhagyható</span>
+<span class="token keyword">fun</span> <span class="token function">print</span><span class="token punctuation">(</span>a<span class="token operator">:</span> Int<span class="token punctuation">,</span> b<span class="token operator">:</span> Int<span class="token punctuation">)</span><span class="token operator">:</span> Unit <span class="token punctuation">{</span> <span class="token function">println</span><span class="token punctuation">(</span><span class="token operator">..</span><span class="token punctuation">.</span><span class="token punctuation">)</span> <span class="token punctuation">}</span> <span class="token comment">// Unit = nincs érték, elhagyható</span>
+</code></pre>
+<h3 id="osztályok">4.4 Osztályok</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">class</span> <span class="token function">Car</span><span class="token punctuation">(</span><span class="token keyword">val</span> type<span class="token operator">:</span> String<span class="token punctuation">)</span> <span class="token punctuation">{</span>                       <span class="token comment">// primary constructor (paraméter = tagváltozó)</span>
+  <span class="token keyword">val</span> typeUpper <span class="token operator">=</span> type<span class="token punctuation">.</span><span class="token function">toUpperCase</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token keyword">init</span> <span class="token punctuation">{</span> Log<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string">"TAG_DEMO"</span><span class="token punctuation">,</span> <span class="token string">"Car created: <span class="token interpolation variable">$type</span>"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span> <span class="token comment">// inicializáló blokk</span>
+  <span class="token keyword">constructor</span><span class="token punctuation">(</span>type<span class="token operator">:</span> String<span class="token punctuation">,</span> model<span class="token operator">:</span> String<span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token keyword">this</span><span class="token punctuation">(</span>type<span class="token punctuation">)</span> <span class="token punctuation">{</span>   <span class="token comment">// secondary constructor</span>
+    Log<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string">"TAG_DEMO"</span><span class="token punctuation">,</span> <span class="token string">"Car model: <span class="token interpolation variable">$model</span>"</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">val</span> car <span class="token operator">=</span> <span class="token function">Car</span><span class="token punctuation">(</span><span class="token string">"Toyota"</span><span class="token punctuation">)</span>                             <span class="token comment">// nincs `new`</span>
+</code></pre>
+<ul>
+<li>A <code>constructor</code> kulcsszó akkor kötelező, ha a konstruktornak hozzáférés-módosítója van (<code>class Car internal constructor(...)</code>).</li>
+<li>Az elsődleges konstruktornak nincs törzse, a kód az <code>init</code> blokkba kerül.</li>
+</ul>
+<h3 id="öröklés">4.5 Öröklés</h3>
+<ul>
+<li><strong>Alapból minden osztály és metódus <code>final</code>.</strong> Öröklésre nyitni az <code>open</code> kulcsszóval lehet.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">open</span> <span class="token keyword">class</span> <span class="token function">Item</span><span class="token punctuation">(</span>price<span class="token operator">:</span> Int<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">open</span> <span class="token keyword">fun</span> <span class="token function">calculatePrice</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>  <span class="token keyword">fun</span> <span class="token function">load</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span> <span class="token punctuation">}</span>
+<span class="token keyword">class</span> <span class="token function">SpecialItem</span><span class="token punctuation">(</span>price<span class="token operator">:</span> Int<span class="token punctuation">)</span> <span class="token operator">:</span> <span class="token function">Item</span><span class="token punctuation">(</span>price<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">final</span> <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">calculatePrice</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>            <span class="token comment">// ezt már nem lehet felülírni</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h3 id="property-java-field-helyett">4.6 Property (Java field helyett)</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">class</span> Car <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> type<span class="token operator">:</span> String<span class="token operator">?</span> <span class="token operator">=</span> <span class="token keyword">null</span>
+    <span class="token keyword">set</span><span class="token punctuation">(</span>type<span class="token punctuation">)</span> <span class="token punctuation">{</span> Log<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string">"TAG_CAR"</span><span class="token punctuation">,</span> <span class="token string">"type SET"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> field <span class="token operator">=</span> type <span class="token punctuation">}</span>   <span class="token comment">// `field` = a mögöttes mező</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>Egy <code>val</code> read-only property (csak getter), egy <code>var</code> mutable property (getter és setter).</p>
+<h3 id="lambda-és-magasabb-rendű-függvény">4.7 Lambda és magasabb rendű függvény</h3>
+<ul>
+<li>A <strong>lambda</strong> egy anonim függvénypéldány. A függvény típusa: <code>() -&gt; Unit</code>, <code>(Int) -&gt; String</code>.</li>
+<li><strong>Higher order function:</strong> olyan függvény, amelynek függvény a paramétere.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">fun</span> <span class="token function">doSomethingWhenPositive</span><span class="token punctuation">(</span>value<span class="token operator">:</span> Int<span class="token punctuation">,</span> event<span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> Unit<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">if</span> <span class="token punctuation">(</span>value <span class="token operator">&gt;</span> <span class="token number">0</span><span class="token punctuation">)</span> event<span class="token punctuation">.</span><span class="token function">invoke</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+
+<span class="token function">doSomethingWhenPositive</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">,</span> <span class="token punctuation">{</span> Log<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string">"TAG"</span><span class="token punctuation">,</span> <span class="token string">"positive"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token function">doSomethingWhenPositive</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> Log<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string">"TAG"</span><span class="token punctuation">,</span> <span class="token string">"positive"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>   <span class="token comment">// ha az utolsó paraméter függvény, a zárójelen kívülre írható (Compose-ban így használjuk)</span>
+<span class="token function">Button</span><span class="token punctuation">(</span>onClick <span class="token operator">=</span> <span class="token operator">::</span>clickPressed<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">..</span><span class="token punctuation">.</span> <span class="token punctuation">}</span>                   <span class="token comment">// `::` = nevesített függvény átadása</span>
+</code></pre>
+<hr>
+<h2 id="projekt-felépítése-fordítás-apk">5. Projekt felépítése, fordítás, APK</h2>
+<h3 id="a-fordítás-menete">5.1 A fordítás menete</h3>
+<p>Forráskód (Kotlin/Java) + erőforrások (XML, képek) + Manifest → fordítás → <code>.dex</code> → csomagolás és aláírás → <strong><code>.apk</code></strong> (vagy App Bundle).</p>
+<h3 id="az-.apk-tartalma">5.2 Az <code>.apk</code> tartalma</h3>
+<p>Tömörített állomány (a Java <code>.jar</code>-hoz hasonló, de jelentős eltérésekkel):</p>
+
+<table>
+<thead>
+<tr>
+<th>Elem</th>
+<th>Tartalom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>META-INF/</code></td>
+<td><code>CERT.RSA</code> (alkalmazás tanúsítvány), <code>MANIFEST.MF</code> (meta információk kulcs–érték), <code>CERT.SF</code> (erőforrások listája és <strong>SHA-1 hash</strong> értékük)</td>
+</tr>
+<tr>
+<td><code>res/</code></td>
+<td>erőforrások</td>
+</tr>
+<tr>
+<td><code>AndroidManifest.xml</code></td>
+<td>név, verzió, jogosultságok, könyvtárak</td>
+</tr>
+<tr>
+<td><code>classes.dex</code></td>
+<td>lefordított osztályok a VM számára</td>
+</tr>
+<tr>
+<td><code>resources.arsc</code></td>
+<td>lefordított erőforrás-tábla</td>
+</tr>
+</tbody>
+</table><h3 id="telepítés">5.3 Telepítés</h3>
+<ul>
+<li>A Play-ből <code>.apk</code> (vagy App Bundle) töltődik le.</li>
+<li>A telepítésért nem a Play alkalmazás, hanem a <strong>PackageManagerService</strong> felel (akkor is, ha közvetlenül töltöttük le az <code>.apk</code>-t).</li>
+<li>Telepíthető a készülék memóriájára, bizonyos körülmények között külső SD kártyára is.</li>
+</ul>
+<hr>
+<h2 id="alkalmazás-komponensek-és-a-manifest">6. Alkalmazás komponensek és a Manifest</h2>
+<h3 id="a-négy-komponens">6.1 A négy komponens</h3>
+<p>Egy Android alkalmazás egy vagy több komponensből áll. Mindegyiknek más a szerepe, <strong>bármelyik önállóan aktiválódhat</strong>, akár másik alkalmazás is aktiválhatja őket.</p>
+
+<table>
+<thead>
+<tr>
+<th>Komponens</th>
+<th>Szerep</th>
+<th>Ősosztály</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Activity</strong></td>
+<td>Különálló nézet saját UI-val (egy képernyő). Pl. egy ToDo appban: lista, új ToDo, részletek</td>
+<td><code>android.app.Activity</code></td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>Hosszabb ideig tartó háttérfeladat, <strong>nincs UI-ja</strong>. Pl. letöltés, zenelejátszó. Más komponens elindíthatja vagy csatlakozhat (bind) hozzá</td>
+<td><code>android.app.Service</code></td>
+</tr>
+<tr>
+<td><strong>Content Provider</strong></td>
+<td>Megosztott adatforrás kezelése (fájl, SQLite, web). Más alkalmazások is hozzáférhetnek, módosíthatnak (pl. CallLog)</td>
+<td><code>android.content.ContentProvider</code></td>
+</tr>
+<tr>
+<td><strong>Broadcast Receiver</strong></td>
+<td>Rendszerszintű eseményekre reagál (képernyő kikapcsolt, alacsony akku, bejövő hívás). Nincs UI-ja, esemény = Intent</td>
+<td><code>android.content.BroadcastReceiver</code></td>
+</tr>
+</tbody>
+</table><p><strong>Gyakori kérdés (melyik állítás NEM igaz?):</strong> 4 komponens van (igaz); készíthetünk UI nélküli alkalmazást is (igaz); a ContentProvider webszerveren tárolt adatot is elérhetővé tud tenni (igaz). <strong>Hamis:</strong> „kötelező legalább egy Activity egy alkalmazáshoz”, mert Activity nélkül, pl. csak Service-szel is létezhet alkalmazás.</p>
+<h3 id="manifest-androidmanifest.xml">6.2 Manifest (<code>AndroidManifest.xml</code>)</h3>
+<ul>
+<li>XML alkalmazásleíró, <strong>definiálja az alkalmazás komponenseit</strong>. Komponens indítása előtt a rendszer ellenőrzi, hogy deklarálva van-e benne. Telepítéskor is ellenőrzi.</li>
+<li><strong>Tartalma:</strong>
+<ul>
+<li>az alkalmazás <strong>package neve</strong> (egyedi azonosító)</li>
+<li><strong>komponensek listája</strong> (Activity, Service, Provider, Receiver)</li>
+<li><strong>engedélyek</strong> (internet, névjegyzék stb.)</li>
+<li><strong>minimum API szint</strong></li>
+<li><strong>hardver/szoftver funkciók</strong> (kamera, bluetooth)</li>
+<li>külső API könyvtárak (pl. Google Maps)</li>
+</ul>
+</li>
+<li><strong>Az összes komponenst fel kell sorolni, kivéve a kódból dinamikusan regisztrált BroadcastReceiver-eket.</strong></li>
+</ul>
+<pre class=" language-xml"><code class="prism  language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>manifest</span> <span class="token attr-name"><span class="token namespace">xmlns:</span>android</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>http://schemas.android.com/apk/res/android<span class="token punctuation">"</span></span>
+    <span class="token attr-name">package</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>hu.bute.daai.amorg.examples<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>versionCode</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>1<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>versionName</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>1.0<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>uses-sdk</span> <span class="token attr-name"><span class="token namespace">android:</span>minSdkVersion</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>7<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>application</span> <span class="token attr-name"><span class="token namespace">android:</span>icon</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>@drawable/ic_launcher<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>label</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>@string/app_name<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>activity</span> <span class="token attr-name"><span class="token namespace">android:</span>name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>.AndHelloWorldActivity<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>label</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>@string/app_name<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>intent-filter</span><span class="token punctuation">&gt;</span></span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>action</span> <span class="token attr-name"><span class="token namespace">android:</span>name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>android.intent.action.MAIN<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>             <span class="token comment">&lt;!-- belépési pont --&gt;</span>
+        <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>category</span> <span class="token attr-name"><span class="token namespace">android:</span>name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>android.intent.category.LAUNCHER<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span>     <span class="token comment">&lt;!-- megjelenik a launcherben --&gt;</span>
+      <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>intent-filter</span><span class="token punctuation">&gt;</span></span>
+    <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>activity</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>application</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>manifest</span><span class="token punctuation">&gt;</span></span>
+</code></pre>
+<hr>
+<h2 id="erőforrások">7. Erőforrások</h2>
+<ul>
+<li>Az alkalmazás nem csak kódból áll: <strong>képek, hangok, XML-ben leírt felületek, animációk, menük, stílusok, színek, szövegek</strong>. Rugalmasabban változtathatók, mint a kód.</li>
+<li>Minden erőforráshoz a rendszer automatikusan <strong>egyedi azonosítót</strong> generál: <strong><code>R.java</code></strong> (pl. <code>res/drawable/logo.png</code> → <code>R.drawable.logo</code>). <strong>Az <code>R.java</code>-t soha nem módosítjuk!</strong></li>
+<li><strong>Gyakori típusok:</strong> drawable (kép, XML drawable), hang/videó, layout (UI leíró), animáció, stílus/téma, szöveges erőforrás (<code>strings.xml</code>), nyers (<code>res/raw</code>) állomány.</li>
+<li><strong>Szöveg paraméterezése:</strong><pre class=" language-xml"><code class="prism  language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>string</span> <span class="token attr-name">name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>timeFormat<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>%1$d minutes ago<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>string</span><span class="token punctuation">&gt;</span></span>
+</code></pre>
+<pre class=" language-kotlin"><code class="prism  language-kotlin">context<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span>R<span class="token punctuation">.</span>string<span class="token punctuation">.</span>timeFormat<span class="token punctuation">,</span> <span class="token number">14</span><span class="token punctuation">)</span>
+</code></pre>
+</li>
+</ul>
+<h3 id="minősítők-és-lokalizáció">7.1 Minősítők és lokalizáció</h3>
+<ul>
+<li>A könyvtárnévhez <strong>minősítőt (qualifier)</strong> írhatunk, amely megmondja, mely feltételek teljesülésekor használja a rendszer az adott könyvtárat: <code>res/values-hu/</code>, <code>res/values-fr/</code>, <code>res/values-hu-land/</code>, <code>layout-large</code>, <code>drawable-xhdpi</code>.</li>
+<li><strong>Lokalizálható:</strong> képek, layoutok, szöveges erőforrások. <strong>Alapértelmezett könyvtárak</strong> (<code>res/drawable</code>, <code>res/layout</code>, <code>res/values</code>): ide keres a rendszer, ha nincs egyező lokalizáció.</li>
+</ul>
+<h3 id="erőforrás-választó-algoritmus">7.2 Erőforrás-választó algoritmus</h3>
+<ul>
+<li>A rendszer <strong>futási időben</strong> választ: megkeresi a minősítő alapján passzoló erőforrást.</li>
+<li>Ha nincs pontosan megfelelő, <strong>kisebb/alacsonyabb sűrűségűt</strong> választ (pl. large mérethez normalt).</li>
+<li>Ha az elérhető erőforrások csak <strong>nagyobb</strong> képernyőkhöz vannak, mint a készülék képernyője, <strong>hibát jelez</strong> az alkalmazás (pl. minden erőforrás <code>xlarge</code>, a készülék normal).</li>
+<li>Az Android <strong>nem méretezi át automatikusan</strong> a képet, ha nincs megfelelően illeszkedő (de sűrűség alapján skálázza a kép erőforrásokat).</li>
+</ul>
+<hr>
+<h2 id="activity-életciklus-és-back-stack">8. Activity életciklus és Back Stack</h2>
+<h3 id="az-activity">8.1 Az Activity</h3>
+<p>Tipikusan egy képernyő (login, beállítások, térkép nézet); ablaknak képzelhető el (teljes képernyős vagy pop-up). Egy alkalmazás több, <strong>lazán csatolt</strong> Activity-ből áll, van egy „fő” Activity (ez jelenik meg induláskor). Bármelyik indíthat újabbakat, <strong>más alkalmazásból is indítható</strong>.</p>
+<h3 id="életciklus-callback-ek">8.2 Életciklus callback-ek</h3>
+<p>A rendszer hívja őket (hook jellegű függvények), amikor az Activity állapotot vált. <strong>Mindig meg kell hívni az ősosztály implementációját</strong> (<code>super.onCreate()</code> stb.). Nem kötelező mindegyiket felülírni, és nem kell kézzel hívni őket.</p>
+
+<table>
+<thead>
+<tr>
+<th>Callback</th>
+<th>Mikor hívódik, mire használjuk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onCreate()</code></td>
+<td>Az Activity létrejön: layout beállítása, szálak létrehozása, állapot beállítása</td>
+</tr>
+<tr>
+<td><code>onStart()</code></td>
+<td>Az Activity <strong>látható</strong> lesz. Pl. BroadcastReceiverre feliratkozás, amely a UI-t módosítja</td>
+</tr>
+<tr>
+<td><code>onResume()</code></td>
+<td><strong>Előtérben van, fókuszban</strong>, a felhasználó kezelheti a vezérlőket</td>
+</tr>
+<tr>
+<td><code>onPause()</code></td>
+<td>Másik Activity veszi át a fókuszt (de még részben látszhat, pl. pop-up vagy alvó készülék). <strong>Itt mentsük az adatokat</strong>, amelyeket a következő Activity-nek látnia kell</td>
+</tr>
+<tr>
+<td><code>onStop()</code></td>
+<td>Már <strong>nem látható</strong>. Pl. BroadcastReceiverről leiratkozás; nagy objektumok (DB/hálózati kapcsolat) elengedése</td>
+</tr>
+<tr>
+<td><code>onRestart()</code></td>
+<td><code>onStop()</code> után újraindításkor, az <code>onStart()</code> <strong>előtt</strong></td>
+</tr>
+<tr>
+<td><code>onDestroy()</code></td>
+<td>Az Activity megsemmisül: minden lefoglalt erőforrás felszabadítása</td>
+</tr>
+</tbody>
+</table><pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">class</span> ExampleActivity <span class="token operator">:</span> <span class="token function">Activity</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token operator">:</span> Bundle<span class="token operator">?</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onStart</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onStart</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onResume</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onResume</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onPause</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onPause</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onStop</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onStop</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onDestroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onDestroy</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li>Az Activity élete során többször válthat látható és nem látható állapot között, ezért egyes callback-ek <strong>többször is</strong> meghívódhatnak.</li>
+<li><strong>Paused vagy Stopped</strong> állapotban a rendszer <strong>bármikor leállíthatja</strong> memória-felszabadítás céljából (<code>finish()</code> hívás vagy a processz leállítása). Újranyitáskor a rendszer újra létrehozza.</li>
+</ul>
+<h3 id="activity-váltás-a-→-b">8.3 Activity váltás (A → B)</h3>
+<p>Sorrend: <strong>A <code>onPause()</code> → B <code>onCreate()</code>, <code>onStart()</code>, <code>onResume()</code> → A <code>onStop()</code></strong> (mert már nem látható).<br>
+Ezért ha B adatbázisból olvas valamit, amit A ment el, A-nak az <strong><code>onPause()</code>-ban</strong> kell menteni.</p>
+<h3 id="back-stack">8.4 Back Stack</h3>
+<ul>
+<li>Egy feladat végrehajtásához a felhasználó tipikusan több Activity-t használ. A rendszer ezeket a <strong>Back Stack</strong>-en tárolja: az előtérben lévő van legfelül; új Activity indításakor az előző eggyel lejjebb kerül; a <strong>Vissza</strong> gomb legfelülről veszi le az elemet. <strong>LIFO</strong> (last in, first out).</li>
+<li><strong>Az alapértelmezett viselkedés felülírható:</strong>
+<ul>
+<li>a Manifestben az <code>&lt;activity&gt;</code> attribútumaival: <code>taskAffinity</code> (melyik taskhoz tartozik), <code>launchMode</code> (indítási mód, pl. mindig új példány), <code>allowTaskReparenting</code>, <code>clearTaskOnLaunch</code>, <code>alwaysRetainTaskState</code>, <code>finishOnTaskLaunch</code></li>
+<li>a <code>startActivity()</code> Intent flag-jeivel: <code>FLAG_ACTIVITY_NEW_TASK</code>, <code>FLAG_ACTIVITY_CLEAR_TOP</code>, <code>FLAG_ACTIVITY_SINGLE_TOP</code></li>
+</ul>
+</li>
+<li>Ha módosítjuk az alapértelmezést, mindenképp tesztelni kell navigáció és felhasználói élmény szempontjából.</li>
+</ul>
+<h3 id="új-activity-indítása">8.5 Új Activity indítása</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">fun</span> <span class="token function">runSecondActivity</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">val</span> myIntent <span class="token operator">=</span> <span class="token function">Intent</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  myIntent<span class="token punctuation">.</span><span class="token function">setClass</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token label symbol">@MainActivity</span><span class="token punctuation">,</span> SecondActivity<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">)</span>
+  myIntent<span class="token punctuation">.</span><span class="token function">putExtra</span><span class="token punctuation">(</span><span class="token string">"KEY_DATA"</span><span class="token punctuation">,</span> <span class="token string">"Hi there!"</span><span class="token punctuation">)</span>      <span class="token comment">// adat átadása</span>
+  <span class="token function">startActivity</span><span class="token punctuation">(</span>myIntent<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<hr>
+<h2 id="felhasználói-felület-alapok-dp-sp-xml-layoutok">9. Felhasználói felület alapok (dp, sp, XML layoutok)</h2>
+<h3 id="alapfogalmak">9.1 Alapfogalmak</h3>
+
+<table>
+<thead>
+<tr>
+<th>Fogalom</th>
+<th>Jelentés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Képernyőméret</strong></td>
+<td>fizikai átló; 4 kategória: small, normal, large, xlarge</td>
+</tr>
+<tr>
+<td><strong>Sűrűség (dpi)</strong></td>
+<td>pixelek száma inchenként; low, medium, high, xhigh, xxhigh, xxxhigh</td>
+</tr>
+<tr>
+<td><strong>Orientáció</strong></td>
+<td>álló (portrait) / fekvő (landscape); futás közben változhat, rögzíthető</td>
+</tr>
+<tr>
+<td><strong>Felbontás (px)</strong></td>
+<td>képpontok száma; UI tervezéskor nem felbontással, hanem mérettel és sűrűséggel dolgozunk</td>
+</tr>
+<tr>
+<td><strong>dp</strong></td>
+<td>sűrűségfüggetlen pixel; <strong>1 dp = 1 fizikai pixel egy 160 dpi-s képernyőn</strong></td>
+</tr>
+<tr>
+<td><strong>sp</strong></td>
+<td>mint a dp, de a <strong>felhasználó betűméret-beállításával is skálázódik</strong>; <strong>szövegméretre</strong> használjuk, soha nem layout méretre</td>
+</tr>
+</tbody>
+</table><p><strong>Képlet: <code>px = dp × (dpi / 160)</code>.</strong> Pl. 240 dpi-n 1 dp = 1,5 px.</p>
+<ul>
+<li><strong>Sűrűségfüggetlenség:</strong> a UI elemek fizikai mérete a felhasználó szemszögéből ne változzon különböző sűrűségeken. A rendszer ezt kétféleképp segíti: a dp alapján skáláz, és a kép erőforrásokat a képernyősűrűség alapján átskálázza.</li>
+<li><strong>Szabályok:</strong>
+<ul>
+<li>használj <code>wrap_content</code>, <code>match_parent</code> vagy <code>dp</code> méretet</li>
+<li>használj súlyozást (weight)</li>
+<li><strong>ne használj beégetett pixelt</strong></li>
+<li><strong>ne használj AbsoluteLayoutot</strong> (elavult)</li>
+<li>készíts különböző felbontású kép erőforrásokat</li>
+<li>szövegre <code>sp</code></li>
+</ul>
+</li>
+<li>A méretek pixelben is megadhatók (<code>px</code>), de nem ajánlott.</li>
+</ul>
+<h3 id="view-hierarchia">9.2 View hierarchia</h3>
+<ul>
+<li>Minden felületi elem a <strong><code>View</code></strong>-ból származik. A layoutok <strong><code>ViewGroup</code></strong> leszármazottak (a ViewGroup is View!). A ViewGroupok egymásba ágyazhatók; saját View/ViewGroup is készíthető.</li>
+<li>Layoutok: <strong>LinearLayout</strong>, RelativeLayout, <strong>ConstraintLayout</strong> (~iOS AutoLayout), GridLayout, AbsoluteLayout (nem használjuk).</li>
+</ul>
+<h3 id="linearlayout-és-súlyozás">9.3 LinearLayout és súlyozás</h3>
+<ul>
+<li><code>LinearLayout</code> ≠ lista: az elemeket egy irányban (vízszintesen/függőlegesen) sorolja fel.</li>
+<li><strong>Súlyozás</strong> (hasonló a HTML %-os méretezéséhez): <code>android:weightSum</code> a layouton, <code>android:layout_weight</code> az elemeken; a megfelelő méret (<code>width</code>/<code>height</code>) ilyenkor <strong><code>0dp</code></strong>.</li>
+</ul>
+<pre class=" language-xml"><code class="prism  language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>LinearLayout</span> <span class="token attr-name"><span class="token namespace">android:</span>weightSum</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>4<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>orientation</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>vertical<span class="token punctuation">"</span></span> <span class="token attr-name">...</span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>Button</span> <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>0dp<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>layout_weight</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>1<span class="token punctuation">"</span></span> <span class="token attr-name">...</span><span class="token punctuation">/&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>Button</span> <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>0dp<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>layout_weight</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>2<span class="token punctuation">"</span></span> <span class="token attr-name">...</span><span class="token punctuation">/&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>Button</span> <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>0dp<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>layout_weight</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>1<span class="token punctuation">"</span></span> <span class="token attr-name">...</span><span class="token punctuation">/&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>LinearLayout</span><span class="token punctuation">&gt;</span></span>
+</code></pre>
+<p>(A magasság 1:2:1 arányban oszlik el.)</p>
+<h3 id="constraintlayout">9.4 ConstraintLayout</h3>
+<ul>
+<li>Összetett, reszponzív felületek <strong>lapos View hierarchiával</strong> (nincs szükség egymásba ágyazott layoutokra), a RelativeLayouthoz hasonló. Layout Editor támogatás, API 9-től.</li>
+<li><strong>Pozíciót szabályokkal (constraint) adunk meg: legalább egy vízszintes és egy függőleges szabály kötelező.</strong> Egy szabály egy kapcsolat/igazítás: egy másik View-hoz, a szülőhöz, a baseline-hoz vagy egy láthatatlan <strong>guideline</strong>-hoz képest.</li>
+<li>Ha két ellentétes szabály van (pl. bal és jobb a szülőhöz), és a szélesség <code>wrap_content</code>, a View a kettő <strong>közé kerül középre</strong>. Ha kitöltést akarunk, <code>layout_width="0dp"</code> (automatikus méretezés).</li>
+</ul>
+<pre class=" language-xml"><code class="prism  language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>Button</span> <span class="token attr-name"><span class="token namespace">android:</span>layout_width</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>0dp<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>layout_height</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>wrap_content<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>layout_constraintLeft_toLeftOf</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>parent<span class="token punctuation">"</span></span>  <span class="token attr-name"><span class="token namespace">android:</span>layout_marginLeft</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>8dp<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>layout_constraintRight_toRightOf</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>parent<span class="token punctuation">"</span></span> <span class="token attr-name"><span class="token namespace">android:</span>layout_marginRight</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>8dp<span class="token punctuation">"</span></span>
+    <span class="token attr-name"><span class="token namespace">app:</span>layout_constraintTop_toTopOf</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>parent<span class="token punctuation">"</span></span>    <span class="token attr-name"><span class="token namespace">android:</span>layout_marginTop</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>40dp<span class="token punctuation">"</span></span> <span class="token punctuation">/&gt;</span></span>
+</code></pre>
+<ul>
+<li>Az, hogy a Layout Editorban jól néz ki, nem jelenti, hogy eszközön is jó lesz. Az Android Studio jelzi a hiányzó szabályokat.</li>
+</ul>
+<hr>
+<h2 id="jetpack-compose">10. Jetpack Compose</h2>
+<h3 id="mi-ez">10.1 Mi ez?</h3>
+<ul>
+<li><strong>Modern, deklaratív UI toolkit.</strong> A UI-t <strong>Kotlin kóddal</strong> írjuk le, a Compose motor generálja a felületet; az alkalmazás állapota alapján könnyen frissíthető.</li>
+<li><strong>Előnyök:</strong> kevesebb kód, <strong>nincs XML layout</strong>, nincs szükség UI widgetek (View osztályok) készítésére, könnyebb az újrafelhasználás, kompatibilis a meglévő XML-alapú toolkittel. Az erőforrások (képek) ugyanúgy használhatók.</li>
+<li>A UI elemek <strong><code>@Composable</code> függvények</strong>, egymásba ágyazhatók.</li>
+</ul>
+<h3 id="hello-world">10.2 Hello World</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">class</span> DemoActivity <span class="token operator">:</span> <span class="token function">ComponentActivity</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>            <span class="token comment">// ComponentActivity leszármazott</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token operator">:</span> Bundle<span class="token operator">?</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">super</span><span class="token punctuation">.</span><span class="token function">onCreate</span><span class="token punctuation">(</span>savedInstanceState<span class="token punctuation">)</span>
+    setContent <span class="token punctuation">{</span>                                      <span class="token comment">// setContentView helyett</span>
+      MaterialTheme <span class="token punctuation">{</span> <span class="token function">HelloWorld</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+  <span class="token annotation builtin">@Composable</span>
+  <span class="token keyword">fun</span> <span class="token function">HelloWorld</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    Column <span class="token punctuation">{</span>
+      <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Hello BME"</span><span class="token punctuation">)</span>
+      <span class="token function">Text</span><span class="token punctuation">(</span><span class="token function">Date</span><span class="token punctuation">(</span>System<span class="token punctuation">.</span><span class="token function">currentTimeMillis</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<h3 id="események-és-input">10.3 Események és input</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Composable</span>
+<span class="token keyword">fun</span> <span class="token function">ButtonShowTime</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">Button</span><span class="token punctuation">(</span>
+    onClick <span class="token operator">=</span> <span class="token punctuation">{</span> Toast<span class="token punctuation">.</span><span class="token function">makeText</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> <span class="token function">Date</span><span class="token punctuation">(</span>System<span class="token punctuation">.</span><span class="token function">currentTimeMillis</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> Toast<span class="token punctuation">.</span>LENGTH_LONG<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    modifier <span class="token operator">=</span> Modifier<span class="token punctuation">.</span><span class="token function">padding</span><span class="token punctuation">(</span><span class="token function">Dp</span><span class="token punctuation">(</span><span class="token number">10f</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+  <span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Show time"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li>Az <code>onClick</code> egy <strong>függvény típusú</strong> paraméter (<code>() -&gt; Unit</code>), a <code>{...}</code> lambda az értéke.</li>
+<li><strong>TextField:</strong> nem frissíti önmagát, <strong>csak akkor frissül, ha az állapota (state) megváltozik</strong>:</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">var</span> text <span class="token keyword">by</span> rememberSaveable <span class="token punctuation">{</span> <span class="token function">mutableStateOf</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token function">OutlinedTextField</span><span class="token punctuation">(</span>value <span class="token operator">=</span> text<span class="token punctuation">,</span> onValueChange <span class="token operator">=</span> <span class="token punctuation">{</span> text <span class="token operator">=</span> it <span class="token punctuation">}</span><span class="token punctuation">,</span> modifier <span class="token operator">=</span> Modifier<span class="token punctuation">.</span><span class="token function">fillMaxWidth</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre>
+<ul>
+<li><strong>Hibajelzés:</strong> <code>isError = ...</code>, <code>label = { Text("...") }</code>, <code>singleLine = true</code>, <code>keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)</code>, <code>trailingIcon = { Icon(Icons.Filled.Warning, ...) }</code>.</li>
+<li><strong><code>@Preview</code>:</strong> előnézet az Android Studióban (side-by-side), a preview-kat érdemes külön package-ben tartani.</li>
+</ul>
+<h3 id="alap-layoutok">10.4 Alap layoutok</h3>
+
+<table>
+<thead>
+<tr>
+<th>Composable</th>
+<th>Működés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Column</code></strong></td>
+<td>elemek <strong>függőlegesen</strong> egymás alatt</td>
+</tr>
+<tr>
+<td><strong><code>Row</code></strong></td>
+<td>elemek <strong>vízszintesen</strong> egymás mellett</td>
+</tr>
+<tr>
+<td><strong><code>Box</code></strong></td>
+<td>elemek <strong>egymás fölött</strong> (rétegezve), igazítható (<code>Modifier.align(Alignment.TopStart ...)</code>)</td>
+</tr>
+</tbody>
+</table><p>Layout nélkül a Compose az elemeket egymásra rakja (olvashatatlan). A beágyazott layoutok a Compose-ban hatékonyak (a klasszikus View rendszerben teljesítményproblémát okoztak).</p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin">Row <span class="token punctuation">{</span>
+  <span class="token function">Image</span><span class="token punctuation">(</span>painter <span class="token operator">=</span> <span class="token function">painterResource</span><span class="token punctuation">(</span>R<span class="token punctuation">.</span>drawable<span class="token punctuation">.</span>forrestgump<span class="token punctuation">)</span><span class="token punctuation">,</span> contentDescription <span class="token operator">=</span> <span class="token string">"Forrest Gump"</span><span class="token punctuation">,</span>
+        contentScale <span class="token operator">=</span> ContentScale<span class="token punctuation">.</span>Fit<span class="token punctuation">,</span> modifier <span class="token operator">=</span> Modifier<span class="token punctuation">.</span><span class="token function">size</span><span class="token punctuation">(</span><span class="token number">50</span><span class="token punctuation">.</span>dp<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">clip</span><span class="token punctuation">(</span>CircleShape<span class="token punctuation">)</span><span class="token punctuation">)</span>
+  Column <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Forrest Gump"</span><span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"1994"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><strong>Súlyozás:</strong> <code>Modifier.weight(1f)</code> (Column/Row gyerekén).</p>
+<h3 id="arrangement-és-alignment">10.5 Arrangement és Alignment</h3>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Fő tengely</strong> (Arrangement)</th>
+<th><strong>Kereszttengely</strong> (Alignment)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Column</strong></td>
+<td>függőleges: <code>verticalArrangement</code> (<code>Center</code>, <code>SpaceBetween</code>, <code>spacedBy(10.dp)</code> …)</td>
+<td>vízszintes: <code>horizontalAlignment</code> (<code>Alignment.CenterHorizontally</code>)</td>
+</tr>
+<tr>
+<td><strong>Row</strong></td>
+<td>vízszintes: <code>horizontalArrangement</code> (<code>Start</code>, <code>End</code>, <code>Center</code> …)</td>
+<td>függőleges: <code>verticalAlignment</code> (<code>Alignment.CenterVertically</code>)</td>
+</tr>
+</tbody>
+</table><h3 id="modifier-ek">10.6 Modifier-ek</h3>
+<p>A módosítók a composable-ök <strong>díszítésére és kiegészítésére</strong> szolgálnak (hasonló szerepük van, mint a View-alapú layoutok paramétereinek), típusbiztosak, láncolhatók. A <strong>sorrend számít</strong>.</p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin">Modifier<span class="token punctuation">.</span><span class="token function">padding</span><span class="token punctuation">(</span><span class="token number">10</span><span class="token punctuation">.</span>dp<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">fillMaxWidth</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">clickable</span><span class="token punctuation">(</span>onClick <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+</code></pre>
+<p>Gyakoriak: <code>fillMaxSize()</code>, <code>fillMaxWidth(0.8f)</code> (fraction), <code>size()</code>, <code>width()</code>, <code>aspectRatio(1f)</code>, <code>border()</code>, <code>background()</code>, <code>clip(CircleShape)</code>, <code>weight()</code>, <code>align()</code>, <code>verticalScroll(rememberScrollState())</code>.</p>
+<h3 id="egyéb-layout-képességek">10.7 Egyéb layout képességek</h3>
+<ul>
+<li><strong>Scrollozható layout:</strong> <code>Modifier.verticalScroll(rememberScrollState())</code>.</li>
+<li><strong>Reszponzív:</strong> <code>BoxWithConstraints</code>, <code>ConstraintLayout</code> (<code>createRefs()</code>, <code>Modifier.constrainAs(ref) { top.linkTo(parent.top, margin = 16.dp) }</code>).</li>
+<li><strong>Slot API:</strong> a komponens „helyeket” (slotokat) kínál, amelyekbe composable-öket teszünk. Tipikus példa a <strong><code>Scaffold</code></strong> (Material UI alapkonténer): <code>topBar</code>, <code>bottomBar</code>, <code>floatingActionButton</code>, <code>drawerContent</code>, <code>content</code>.</li>
+<li><strong><code>Card</code></strong>, <code>Spacer</code>, <code>Icon</code>, <code>Image</code>, <code>Checkbox</code>, <code>Button</code>, <code>TextField</code>, <code>TopAppBar</code>, <code>AlertDialog</code> stb. a Material komponensek közül.</li>
+</ul>
+<h3 id="listák-lazy-loading">10.8 Listák: lazy loading</h3>
+<ul>
+<li><strong>Csak a látható elemeket rendereli.</strong> <code>LazyColumn</code>, <code>LazyRow</code>, <code>LazyVerticalGrid</code>, <code>LazyHorizontalGrid</code>.</li>
+<li><strong>Fontos:</strong> <code>import androidx.compose.foundation.lazy.items</code> <strong>manuálisan kell importálni</strong>.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token function">LazyColumn</span><span class="token punctuation">(</span>contentPadding <span class="token operator">=</span> <span class="token function">PaddingValues</span><span class="token punctuation">(</span>horizontal <span class="token operator">=</span> <span class="token number">16</span><span class="token punctuation">.</span>dp<span class="token punctuation">,</span> vertical <span class="token operator">=</span> <span class="token number">8</span><span class="token punctuation">.</span>dp<span class="token punctuation">)</span><span class="token punctuation">,</span>
+           verticalArrangement <span class="token operator">=</span> Arrangement<span class="token punctuation">.</span><span class="token function">spacedBy</span><span class="token punctuation">(</span><span class="token number">4</span><span class="token punctuation">.</span>dp<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">items</span><span class="token punctuation">(</span>messages<span class="token punctuation">)</span> <span class="token punctuation">{</span> message <span class="token operator">-&gt;</span> <span class="token function">MessageRow</span><span class="token punctuation">(</span>message<span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token function">LazyVerticalGrid</span><span class="token punctuation">(</span>columns <span class="token operator">=</span> GridCells<span class="token punctuation">.</span><span class="token function">Adaptive</span><span class="token punctuation">(</span>minSize <span class="token operator">=</span> <span class="token number">128</span><span class="token punctuation">.</span>dp<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">items</span><span class="token punctuation">(</span>photos<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">PhotoItem</span><span class="token punctuation">(</span>it<span class="token punctuation">)</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+</code></pre>
+<hr>
+<h2 id="state-state-hoisting-rekompozíció">11. State, State Hoisting, rekompozíció</h2>
+<h3 id="állapot-és-rekompozíció">11.1 Állapot és rekompozíció</h3>
+<ul>
+<li><strong>Állapot (state):</strong> az alkalmazásban minden olyan érték, amely idővel változhat (Room adatbázistól az osztályváltozóig).</li>
+<li>A Compose <strong>deklaratív</strong>: az <strong>egyetlen módja a frissítésnek, ha ugyanazt a composable-t új argumentumokkal hívjuk meg</strong>. Az argumentumok a UI állapotának ábrázolásai.</li>
+<li><strong>Recomposition:</strong> minden alkalommal, amikor egy állapot frissül, <strong>az azt olvasó composable-ök újrahívódnak</strong>.</li>
+<li><strong>Fogalmak:</strong> <em>Initial composition</em> (a composable-ök első futtatása), <em>Composition</em> (a Compose által készített UI leírás), <em>Recomposition</em> (a composable-ök újrafuttatása állapotváltozáskor).</li>
+</ul>
+<h3 id="remember-és-mutablestateof">11.2 <code>remember</code> és <code>mutableStateOf</code></h3>
+<ul>
+<li><strong><code>remember</code>:</strong> a kiszámított értéket a kompozícióban tárolja, és recomposition során visszaadja. Elfelejti az értéket, ha a composable kikerül a kompozícióból.</li>
+<li><strong><code>mutableStateOf</code>:</strong> megfigyelhető <code>MutableState&lt;T&gt;</code>; az érték módosítása ütemezi az azt olvasó composable-ök recompositionjét.</li>
+<li><strong><code>rememberSaveable</code>:</strong> mint a <code>remember</code>, de <strong>túléli a konfigurációváltozást</strong> (pl. forgatás, Activity újrapéldányosítás). A sima <code>remember</code> ezt nem.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">var</span> name <span class="token keyword">by</span> remember <span class="token punctuation">{</span> <span class="token function">mutableStateOf</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token keyword">var</span> name2 <span class="token keyword">by</span> rememberSaveable <span class="token punctuation">{</span> <span class="token function">mutableStateOf</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+</code></pre>
+<h3 id="stateful-és-stateless-state-hoisting">11.3 Stateful és stateless, State Hoisting</h3>
+<ul>
+<li>A <strong>stateful</strong> composable <code>remember</code>-rel belső állapotot tárol. A <strong>stateless</strong> nem tárol állapotot.</li>
+<li><strong>State hoisting:</strong> az állapotot <strong>kiemeljük</strong> a composable-ből, és helyette két paramétert adunk:
+<ul>
+<li><code>value: T</code>: a megjelenítendő érték</li>
+<li><code>onValueChange: (T) -&gt; Unit</code>: esemény, amelyet akkor hívunk, ha változtatni kell az értéket (kívülről kapjuk)</li>
+</ul>
+</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Composable</span>
+<span class="token keyword">fun</span> <span class="token function">ShowTimeScreen</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>                                  <span class="token comment">// állapottartó</span>
+  <span class="token keyword">var</span> dateTime <span class="token keyword">by</span> rememberSaveable <span class="token punctuation">{</span> <span class="token function">mutableStateOf</span><span class="token punctuation">(</span><span class="token string">""</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token function">ShowTextWhenClick</span><span class="token punctuation">(</span>dateTime<span class="token punctuation">,</span> onChange <span class="token operator">=</span> <span class="token punctuation">{</span> dateTime <span class="token operator">=</span> <span class="token function">Date</span><span class="token punctuation">(</span>System<span class="token punctuation">.</span><span class="token function">currentTimeMillis</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+<span class="token annotation builtin">@Composable</span>
+<span class="token keyword">fun</span> <span class="token function">ShowTextWhenClick</span><span class="token punctuation">(</span>dataText<span class="token operator">:</span> String<span class="token punctuation">,</span> onChange<span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> Unit<span class="token punctuation">)</span> <span class="token punctuation">{</span>   <span class="token comment">// stateless</span>
+  Column <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span>dataText<span class="token punctuation">)</span><span class="token punctuation">;</span> <span class="token function">Button</span><span class="token punctuation">(</span>onClick <span class="token operator">=</span> onChange<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Show time"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p><strong>State hoisting előnyei:</strong></p>
+<ul>
+<li><strong>Single source of truth:</strong> az állapotnak egyetlen forrása van, kevesebb hiba.</li>
+<li><strong>Beágyazott (encapsulated):</strong> csak az állapottartó composable módosíthatja.</li>
+<li><strong>Megosztható</strong> több composable között.</li>
+<li>A hívó dönthet, hogy módosítja vagy figyelmen kívül hagyja az eseményt.</li>
+<li><strong>Leválasztható:</strong> az állapot áthelyezhető állapottulajdonoshoz, például <strong>ViewModel</strong>-be.</li>
+</ul>
+<h3 id="a-compose-működési-elve">11.4 A Compose működési elve</h3>
+<ol>
+<li><strong>Felhasználói interakció</strong> (pl. onClick) → <strong>esemény</strong>.</li>
+<li>Az esemény értesíti az üzleti logikát.</li>
+<li>Megváltozik egy vagy több <strong>állapot</strong>.</li>
+<li>Az állapotot használó <strong>composable-ök újrahívódnak</strong> (recomposition).</li>
+</ol>
+<ul>
+<li>A UI elemek (widgetek) <strong>nem érhetők el objektumként</strong> (nincs ID alapú referencia, nincs <code>findViewById</code>).</li>
+<li><strong>Dinamikus UI:</strong> a Kotlin teljes nyelve használható (if, ciklus, segédfüggvények):</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Composable</span> <span class="token keyword">fun</span> <span class="token function">WelcomePeople</span><span class="token punctuation">(</span>people<span class="token operator">:</span> List<span class="token operator">&lt;</span>String<span class="token operator">&gt;</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">for</span> <span class="token punctuation">(</span>name <span class="token keyword">in</span> people<span class="token punctuation">)</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Hello <span class="token interpolation variable">$name</span>"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+</code></pre>
+<h3 id="a-compose-függvények-5-alapelve">11.5 A Compose függvények 5 alapelve</h3>
+<p>A Compose csak azokat a függvényeket/lambdákat hívja meg, amelyek paraméterei megváltoztak, a többit <strong>kihagyja (skip)</strong>.</p>
+<ol>
+<li>A composable függvények <strong>bármilyen sorrendben</strong> végrehajthatók (minden composable legyen önálló; nem készíthetünk elő valamit a <code>StartScreen()</code>-ben, hogy a <code>MiddleScreen()</code> használja).</li>
+<li>A composable függvények <strong>párhuzamosan</strong> is futhatnak (több mag; alacsonyabb prioritású, nem látható composable-ök). Ezért <strong>nem lehet mellékhatásuk</strong>.</li>
+<li>A recomposition <strong>kihagyja a lehető legtöbb</strong> composable-t és lambdát.</li>
+<li>A recomposition <strong>optimista</strong>, menet közben <strong>leállítható</strong> és újraindítható új paraméterekkel. Ezért a composable-ök legyenek <strong>idempotensek és mellékhatásmentesek</strong>.</li>
+<li>Egy composable <strong>nagyon gyakran futhat</strong>, akár <strong>animáció minden képkockájánál</strong>. Ezért ne végezzen költséges műveletet (pl. tárhely olvasása): az adatot paraméterként kapja, a költséges munkát pedig Compose-on kívül, másik szálon végezzük.</li>
+</ol>
+<p><strong>Rossz példa (mellékhatás):</strong> egy composable-ben növelünk egy külső számlálót a kirajzolás közben (<code>items++</code>). <strong>Helyes:</strong> nincs mellékhatás, a számot a paraméterből számoljuk (<code>myList.size</code>).</p>
+<p><strong>Recomposition példa:</strong> ha a <code>clickCount</code> állapotot a gombon belül nem használjuk, a gomb része kihagyható; csak az azt olvasó <code>Text</code> rekomponálódik.</p>
+<h3 id="kódszervezés-package-ek">11.6 Kódszervezés (package-ek)</h3>
+<p><code>preview</code> (központi @Preview-k), <code>screen</code> (fő képernyők), <code>theme</code> (design, színek, stílus), <code>view</code> (segédnézetek, dialógusok, újrafelhasználható nézetek), <code>navigation</code> (navigációs konstansok), <code>root</code> (Activity-k).</p>
+<hr>
+<h2 id="navigáció-compose-ban">12. Navigáció Compose-ban</h2>
+<h3 id="navigation-2-navhost-útvonal-alapú">12.1 Navigation 2 (NavHost, útvonal alapú)</h3>
+<p>Egy <strong>navigation graph</strong>-ot valósít meg: képernyők (screens) közti navigáció.</p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Composable</span>
+<span class="token keyword">fun</span> <span class="token function">MyAppNavHost</span><span class="token punctuation">(</span>modifier<span class="token operator">:</span> Modifier <span class="token operator">=</span> Modifier<span class="token punctuation">,</span>
+    navController<span class="token operator">:</span> NavHostController <span class="token operator">=</span> <span class="token function">rememberNavController</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    startDestination<span class="token operator">:</span> String <span class="token operator">=</span> <span class="token string">"mainmenu"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token function">NavHost</span><span class="token punctuation">(</span>modifier <span class="token operator">=</span> modifier<span class="token punctuation">,</span> navController <span class="token operator">=</span> navController<span class="token punctuation">,</span> startDestination <span class="token operator">=</span> startDestination<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">composable</span><span class="token punctuation">(</span><span class="token string">"mainmenu"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">MainMenuScreen</span><span class="token punctuation">(</span>onNavigateToGame <span class="token operator">=</span> <span class="token punctuation">{</span> navController<span class="token punctuation">.</span><span class="token function">navigate</span><span class="token punctuation">(</span><span class="token string">"game"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+    <span class="token function">composable</span><span class="token punctuation">(</span><span class="token string">"game"</span><span class="token punctuation">)</span>     <span class="token punctuation">{</span> <span class="token function">GameScreen</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong>Paraméterek az útvonalban:</strong><pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token function">composable</span><span class="token punctuation">(</span><span class="token string">"help/{helptext}"</span><span class="token punctuation">,</span>
+    arguments <span class="token operator">=</span> <span class="token function">listOf</span><span class="token punctuation">(</span><span class="token function">navArgument</span><span class="token punctuation">(</span><span class="token string">"helptext"</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> type <span class="token operator">=</span> NavType<span class="token punctuation">.</span>StringType <span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> entry <span class="token operator">-&gt;</span>
+  <span class="token keyword">val</span> text <span class="token operator">=</span> entry<span class="token punctuation">.</span>arguments<span class="token operator">?</span><span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span><span class="token string">"helptext"</span><span class="token punctuation">)</span>
+  text<span class="token operator">?</span><span class="token punctuation">.</span><span class="token function">let</span> <span class="token punctuation">{</span> <span class="token function">HelpScreen</span><span class="token punctuation">(</span>helpText <span class="token operator">=</span> it<span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+</li>
+<li><strong>Opcionális argumentum:</strong> <code>?</code> után, <code>defaultValue</code> kell: <code>"help/{helptext}?userId={userId}"</code>.</li>
+<li><strong>ViewModelben:</strong> a <code>SavedStateHandle</code>-ön keresztül: <code>savedStateHandle.get&lt;Int&gt;("upperBound")</code>. A navigálás: <code>navController.navigate("game?upperBound=20")</code>.</li>
+<li>Továbbá: beágyazott navigációs gráfok, deep linkek.</li>
+<li><strong>Navigációs konstansok külön fájlba</strong> (sealed class <code>Screen(val route: String)</code> objektumokkal).</li>
+<li>Függőség: <code>androidx.navigation:navigation-compose</code>.</li>
+</ul>
+<h3 id="navigation-3-backstack-alapú">12.2 Navigation 3 (BackStack alapú)</h3>
+<ul>
+<li><strong>Nem egyenlő az Activity Back Stackkel.</strong> A <strong>BackStack</strong> itt a composable-ök (célok) nyilvántartása (egy saját lista, amit mi vezérlünk).</li>
+<li><strong>Új elemek:</strong>
+<ul>
+<li><strong>BackStack:</strong> a képernyők (route-ok) nyilvántartása (<code>rememberNavBackStack(HomeScreenRoute)</code>)</li>
+<li><strong>EntryProvider:</strong> <code>NavEntry</code> objektumokat állít elő, a célok és képernyők összerendelése</li>
+<li><strong>NavDisplay:</strong> figyeli a BackStacket és frissíti a UI-t a változások alapján</li>
+</ul>
+</li>
+<li><strong>Célok:</strong> <code>@Serializable</code>, a <strong><code>NavKey</code></strong> interfészt implementálják. <strong><code>data object</code></strong>, ha nincs argumentum; <strong><code>data class</code></strong>, ha van (pl. kiválasztott termék azonosítója).</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Serializable</span> <span class="token keyword">data</span> <span class="token keyword">object</span> HomeScreenRoute <span class="token operator">:</span> NavKey
+<span class="token annotation builtin">@Serializable</span> <span class="token keyword">data</span> <span class="token keyword">class</span> <span class="token function">GameScreenRoute</span><span class="token punctuation">(</span><span class="token keyword">val</span> upperBound<span class="token operator">:</span> Int<span class="token punctuation">)</span> <span class="token operator">:</span> NavKey
+
+<span class="token annotation builtin">@Composable</span>
+<span class="token keyword">fun</span> <span class="token function">NavGraph</span><span class="token punctuation">(</span>modifier<span class="token operator">:</span> Modifier<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">val</span> backStack <span class="token operator">=</span> <span class="token function">rememberNavBackStack</span><span class="token punctuation">(</span>HomeScreenRoute<span class="token punctuation">)</span>
+  <span class="token function">NavDisplay</span><span class="token punctuation">(</span>
+    modifier <span class="token operator">=</span> modifier<span class="token punctuation">,</span> backStack <span class="token operator">=</span> backStack<span class="token punctuation">,</span>
+    onBack <span class="token operator">=</span> <span class="token punctuation">{</span> backStack<span class="token punctuation">.</span><span class="token function">removeLastOrNull</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    entryDecorators <span class="token operator">=</span> <span class="token function">listOf</span><span class="token punctuation">(</span><span class="token function">rememberSceneSetupNavEntryDecorator</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        <span class="token function">rememberSavedStateNavEntryDecorator</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token function">rememberViewModelStoreNavEntryDecorator</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    entryProvider <span class="token operator">=</span> entryProvider <span class="token punctuation">{</span>
+      entry<span class="token operator">&lt;</span>HomeScreenRoute<span class="token operator">&gt;</span> <span class="token punctuation">{</span> <span class="token function">HomeScreen</span><span class="token punctuation">(</span>onStart <span class="token operator">=</span> <span class="token punctuation">{</span> backStack<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span><span class="token function">GameScreenRoute</span><span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+      entry<span class="token operator">&lt;</span>GameScreenRoute<span class="token operator">&gt;</span> <span class="token punctuation">{</span> <span class="token function">GameScreen</span><span class="token punctuation">(</span>viewModel <span class="token operator">=</span> <span class="token function">viewModel</span><span class="token punctuation">(</span>factory <span class="token operator">=</span> GameViewModel<span class="token punctuation">.</span><span class="token function">Factory</span><span class="token punctuation">(</span>it<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong>Navigálás:</strong> <code>backStack.add(Route)</code> (előre), <code>backStack.removeLastOrNull()</code> (vissza).</li>
+<li><strong>Argumentum a ViewModelben:</strong> a route objektumot egy <strong><code>ViewModelProvider.Factory</code></strong>-n keresztül adjuk a ViewModelnek (<code>GameViewModel(gameScreenRoute)</code>).</li>
+<li><strong>Animáció:</strong> <code>transitionSpec</code>, <code>popTransitionSpec</code>, <code>predictivePopTransitionSpec</code> (pl. <code>slideInHorizontally ... togetherWith slideOutHorizontally</code>).</li>
+</ul>
+<hr>
+<h2 id="dialógusok-viewmodel-listák-todo-app">13. Dialógusok, ViewModel, listák, Todo app</h2>
+<h3 id="alertdialog-compose-ban">13.1 AlertDialog Compose-ban</h3>
+<p>A dialógus <strong>stateless</strong>, a megjelenítés állapotát és az eseménykezelőket argumentumként kapja:</p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Composable</span>
+<span class="token keyword">fun</span> <span class="token function">SimpleAlertDialog</span><span class="token punctuation">(</span>show<span class="token operator">:</span> Boolean<span class="token punctuation">,</span> onDismiss<span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> Unit<span class="token punctuation">,</span> onConfirm<span class="token operator">:</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">-&gt;</span> Unit<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>show<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token function">AlertDialog</span><span class="token punctuation">(</span>
+      onDismissRequest <span class="token operator">=</span> onDismiss<span class="token punctuation">,</span>
+      title <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Congratulations!"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      text <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"You have won!"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      confirmButton <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token function">TextButton</span><span class="token punctuation">(</span>onClick <span class="token operator">=</span> onConfirm<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"OK"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+      dismissButton <span class="token operator">=</span> <span class="token punctuation">{</span> <span class="token function">TextButton</span><span class="token punctuation">(</span>onClick <span class="token operator">=</span> onDismiss<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Cancel"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token comment">// használat: var showDialog by rememberSaveable { mutableStateOf(false) }</span>
+</code></pre>
+<p>A dialógus akkor válik láthatóvá, ha a <code>showDialog</code> állapota változik (<code>true</code>).</p>
+<h3 id="viewmodel-és-architektúra">13.2 ViewModel és architektúra</h3>
+<ul>
+<li><strong>Felelősségek szétválasztása</strong> (separation of concerns). A <strong>ViewModel</strong> olyan adatokat (állapotokat) tárol, amelyeket a UI (egy <code>@Composable</code>) <strong>megfigyelhet</strong>, és amely <strong>független a konfigurációváltozástól</strong>.</li>
+<li><strong>Folyamat:</strong> gomb megnyomása (esemény) → a ViewModel egy metódusa fut (logika, pl. DB-lekérdezés) → frissül egy állapot → <strong>recomposition</strong>.</li>
+<li><strong>Javasolt architektúra:</strong> UI (Activity, Composable) → <strong>ViewModel</strong> (LiveData vagy Flow) → <strong>Repository</strong> (adatforrások elrejtése) → adatforrások (Room, hálózat). Perzisztencia az offline működéshez.</li>
+<li>Függőség a ViewModel Compose-ból való használatához: <code>import androidx.lifecycle.viewmodel.compose.viewModel</code>, majd <code>viewModel: MyViewModel = viewModel()</code>.</li>
+</ul>
+<h3 id="todo-alkalmazás-a-gyakorló-példa">13.3 Todo alkalmazás (a gyakorló példa)</h3>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">data</span> <span class="token keyword">class</span> <span class="token function">TodoItem</span><span class="token punctuation">(</span><span class="token keyword">val</span> id<span class="token operator">:</span> String<span class="token punctuation">,</span> <span class="token keyword">val</span> title<span class="token operator">:</span> String<span class="token punctuation">,</span> <span class="token keyword">val</span> description<span class="token operator">:</span> String<span class="token punctuation">,</span>
+    <span class="token keyword">val</span> createDate<span class="token operator">:</span> String<span class="token punctuation">,</span> <span class="token keyword">var</span> priority<span class="token operator">:</span> TodoPriority<span class="token punctuation">,</span> <span class="token keyword">var</span> isDone<span class="token operator">:</span> Boolean<span class="token punctuation">)</span>
+<span class="token keyword">enum</span> <span class="token keyword">class</span> TodoPriority <span class="token punctuation">{</span> NORMAL<span class="token punctuation">,</span> HIGH <span class="token punctuation">}</span>
+
+<span class="token keyword">class</span> TodoListViewModel <span class="token operator">:</span> <span class="token function">ViewModel</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">private</span> <span class="token keyword">var</span> _todoList <span class="token operator">=</span> mutableStateListOf<span class="token operator">&lt;</span>TodoItem<span class="token operator">&gt;</span><span class="token punctuation">(</span><span class="token punctuation">)</span>     <span class="token comment">// megfigyelhető lista</span>
+  <span class="token keyword">fun</span> <span class="token function">getAllToDoList</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> List<span class="token operator">&lt;</span>TodoItem<span class="token operator">&gt;</span> <span class="token operator">=</span> _todoList
+  <span class="token keyword">fun</span> <span class="token function">addTodoList</span><span class="token punctuation">(</span>todoItem<span class="token operator">:</span> TodoItem<span class="token punctuation">)</span> <span class="token punctuation">{</span> _todoList<span class="token punctuation">.</span><span class="token function">add</span><span class="token punctuation">(</span>todoItem<span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">fun</span> <span class="token function">removeTodoItem</span><span class="token punctuation">(</span>todoItem<span class="token operator">:</span> TodoItem<span class="token punctuation">)</span> <span class="token punctuation">{</span> _todoList<span class="token punctuation">.</span><span class="token function">remove</span><span class="token punctuation">(</span>todoItem<span class="token punctuation">)</span> <span class="token punctuation">}</span>
+  <span class="token keyword">fun</span> <span class="token function">changeTodoState</span><span class="token punctuation">(</span>todoItem<span class="token operator">:</span> TodoItem<span class="token punctuation">,</span> value<span class="token operator">:</span> Boolean<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">val</span> index <span class="token operator">=</span> _todoList<span class="token punctuation">.</span><span class="token function">indexOf</span><span class="token punctuation">(</span>todoItem<span class="token punctuation">)</span>
+    _todoList<span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">=</span> todoItem<span class="token punctuation">.</span><span class="token function">copy</span><span class="token punctuation">(</span>isDone <span class="token operator">=</span> value<span class="token punctuation">)</span>         <span class="token comment">// új példány → a lista változást észlel</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong>Fő UI részek:</strong> <code>TodoCard</code> (Card, Row, Text, Checkbox, Icon; <code>@Preview</code> javasolt), <code>TodoListScreen</code> (LazyColumn, <code>if (list.isEmpty()) Text("No items")</code>), új Todo layout (<code>OutlinedTextField</code> + <code>Button</code>), <code>TopAppBar</code> (menü a „mind törlése” akcióval, <code>actions = { IconButton ... }</code>).</li>
+<li><strong>Mindig lecseréljük (<code>copy</code>) az elemet</strong>, mert a data class mezőjének módosítása nem váltana ki recompositiont a <code>mutableStateListOf</code> elemén.</li>
+</ul>
+<hr>
+<h2 id="perzisztens-adattárolás">14. Perzisztens adattárolás</h2>
+<p>Szinte minden alkalmazásnak kell perzisztensen tárolnia adatot (beállítások, bejelentkezett-e, első indítás, cache, levelek stb.).</p>
+<h3 id="lehetőségek">14.1 Lehetőségek</h3>
+
+<table>
+<thead>
+<tr>
+<th>Megoldás</th>
+<th>Mire jó</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SharedPreferences / DataStore</strong></td>
+<td>alaptípusok kulcs–érték párokban</td>
+</tr>
+<tr>
+<td><strong>Privát lemezterület</strong> (internal storage)</td>
+<td>nem publikus adatok fájlban</td>
+</tr>
+<tr>
+<td><strong>External storage</strong></td>
+<td>nagy méretű, nyilvánosan elérhető adat</td>
+</tr>
+<tr>
+<td><strong>SQLite adatbázis</strong> (Room)</td>
+<td>strukturált adatok</td>
+</tr>
+<tr>
+<td><strong>Hálózat</strong></td>
+<td>saját webszerveren vagy felhőben tárolt adatok</td>
+</tr>
+</tbody>
+</table><h3 id="sqlite">14.2 SQLite</h3>
+<ul>
+<li>Az Android alapból tartalmaz egy teljes értékű relációs adatbáziskezelőt (<strong>SQLite</strong>). Strukturált adatok tárolására a legjobb választás.</li>
+<li><strong>Alapból nincs ORM</strong>: a sémát és a query-ket nekünk kell megírni (külső ORM könyvtárak vagy <strong>Room</strong>).</li>
+<li>Standard szolgáltatások: SQL szintaxis, tranzakciók, prepared statement.</li>
+<li><strong>Oszloptípusok:</strong> <code>TEXT</code> (String), <code>INTEGER</code> (long), <code>REAL</code> (double). <strong>A típust nem ellenőrzi íráskor</strong> (integer is bekerül text oszlopba).</li>
+<li><strong>Mindig definiáljunk elsődleges kulcsot</strong> (autoincrement támogatott). ContentProviderhez és Adapterekhez (list, grid) kötelező egy <strong><code>_id</code></strong> nevű oszlop.</li>
+<li>Az adatbázis-elérés <strong>fájlrendszer-elérés, ezért lassú lehet</strong>: műveletek <strong>aszinkron módon</strong> (Coroutine, Thread).</li>
+<li>Debug: <code>sqlite3</code> konzolos eszköz (<code>adb shell</code>, majd <code>sqlite3 data/data/[package]/databases/[db]</code>, pl. <code>.dump</code>).</li>
+</ul>
+<p><strong>Alap SQLite API:</strong></p>
+<ul>
+<li><strong><code>SQLiteOpenHelper</code>:</strong> az adatbázis megnyitására és a séma létrehozására (<code>onCreate()</code>, <code>onUpgrade()</code> verzióváltáskor).</li>
+<li><code>getWritableDatabase()</code> / <code>getReadableDatabase()</code> → <code>SQLiteDatabase</code>.</li>
+<li><strong><code>ContentValues</code>:</strong> INSERT és UPDATE értékei (<code>values.put(KEY, ...)</code>, <code>db.insert(table, null, values)</code>).</li>
+<li><strong><code>Cursor</code>:</strong> a query eredményhalmazra mutat; <code>moveToFirst()</code>, <code>moveToNext()</code>, <code>isAfterLast()</code>, <strong>végén <code>close()</code>!</strong></li>
+<li><strong>DAO osztály</strong> (Data Access Object): <code>open()</code>, <code>close()</code>, <code>createNote()</code>, <code>deleteNote()</code>, <code>getAllNotes()</code>.</li>
+<li>Az <code>SQLiteQueryBuilder</code> segít a query-k összeállításában. A <code>CursorAdapter</code> Cursorból tölti a UI-t.</li>
+</ul>
+<h3 id="orm-és-room">14.3 ORM és Room</h3>
+<ul>
+<li><strong>ORM</strong> (Object-Relational Mapping): objektumok tárolása relációs adatbázisban. Osztály → tábla, objektum → sor, mező → oszlop.</li>
+<li>ORM könyvtárak: <strong>Room</strong> (hivatalos Google), Realm, Sugar ORM, ORMLite, GreenDAO, MapDB.</li>
+<li><strong>Room:</strong> absztrakciós réteg az SQLite felett, az SQLite teljes képességét használja. Három fő rész:</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@Entity</span><span class="token punctuation">(</span>tableName <span class="token operator">=</span> <span class="token string">"grade"</span><span class="token punctuation">)</span>                                    <span class="token comment">// 1. Entity = tábla</span>
+<span class="token keyword">data</span> <span class="token keyword">class</span> <span class="token function">Grade</span><span class="token punctuation">(</span>
+  <span class="token annotation builtin">@PrimaryKey</span><span class="token punctuation">(</span>autoGenerate <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">)</span> <span class="token keyword">var</span> gradeId<span class="token operator">:</span> Long<span class="token operator">?</span><span class="token punctuation">,</span>
+  <span class="token annotation builtin">@ColumnInfo</span><span class="token punctuation">(</span>name <span class="token operator">=</span> <span class="token string">"studentid"</span><span class="token punctuation">)</span> <span class="token keyword">var</span> studentId<span class="token operator">:</span> String<span class="token punctuation">,</span>
+  <span class="token annotation builtin">@ColumnInfo</span><span class="token punctuation">(</span>name <span class="token operator">=</span> <span class="token string">"grade"</span><span class="token punctuation">)</span> <span class="token keyword">var</span> grade<span class="token operator">:</span> String<span class="token punctuation">)</span>
+
+<span class="token annotation builtin">@Dao</span>                                                            <span class="token comment">// 2. DAO = lekérdezések</span>
+<span class="token keyword">interface</span> GradeDAO <span class="token punctuation">{</span>
+  <span class="token annotation builtin">@Query</span><span class="token punctuation">(</span><span class="token string">"SELECT * FROM grade"</span><span class="token punctuation">)</span> <span class="token keyword">fun</span> <span class="token function">getAllGrades</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> List<span class="token operator">&lt;</span>Grade<span class="token operator">&gt;</span>
+  <span class="token annotation builtin">@Query</span><span class="token punctuation">(</span><span class="token string">"SELECT * FROM grade WHERE grade = :grade"</span><span class="token punctuation">)</span> <span class="token keyword">fun</span> <span class="token function">getSpecificGrades</span><span class="token punctuation">(</span>grade<span class="token operator">:</span> String<span class="token punctuation">)</span><span class="token operator">:</span> List<span class="token operator">&lt;</span>Grade<span class="token operator">&gt;</span>
+  <span class="token annotation builtin">@Insert</span> <span class="token keyword">fun</span> <span class="token function">insertGrades</span><span class="token punctuation">(</span>vararg grades<span class="token operator">:</span> Grade<span class="token punctuation">)</span>
+  <span class="token annotation builtin">@Delete</span> <span class="token keyword">fun</span> <span class="token function">deleteGrade</span><span class="token punctuation">(</span>grade<span class="token operator">:</span> Grade<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+
+<span class="token annotation builtin">@Database</span><span class="token punctuation">(</span>entities <span class="token operator">=</span> <span class="token punctuation">[</span>Grade<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">]</span><span class="token punctuation">,</span> version <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">)</span>               <span class="token comment">// 3. Database</span>
+<span class="token keyword">abstract</span> <span class="token keyword">class</span> AppDatabase <span class="token operator">:</span> <span class="token function">RoomDatabase</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">abstract</span> <span class="token keyword">fun</span> <span class="token function">gradeDao</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">:</span> GradeDAO
+  <span class="token keyword">companion</span> <span class="token keyword">object</span> <span class="token punctuation">{</span>
+    <span class="token annotation builtin">@Volatile</span> <span class="token keyword">private</span> <span class="token keyword">var</span> INSTANCE<span class="token operator">:</span> AppDatabase<span class="token operator">?</span> <span class="token operator">=</span> <span class="token keyword">null</span>
+    <span class="token keyword">fun</span> <span class="token function">getInstance</span><span class="token punctuation">(</span>context<span class="token operator">:</span> Context<span class="token punctuation">)</span><span class="token operator">:</span> AppDatabase <span class="token operator">=</span>
+      INSTANCE <span class="token operator">?:</span> <span class="token function">synchronized</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+        INSTANCE <span class="token operator">?:</span> Room<span class="token punctuation">.</span><span class="token function">databaseBuilder</span><span class="token punctuation">(</span>context<span class="token punctuation">.</span>applicationContext<span class="token punctuation">,</span> AppDatabase<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">,</span> <span class="token string">"grade_database"</span><span class="token punctuation">)</span>
+          <span class="token punctuation">.</span><span class="token function">fallbackToDestructiveMigration</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">build</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">also</span> <span class="token punctuation">{</span> INSTANCE <span class="token operator">=</span> it <span class="token punctuation">}</span>
+      <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong>Használat szálon:</strong> <code>Thread { AppDatabase.getInstance(this).gradeDao().insertGrades(grade) }.start()</code>; eredmény a UI-n <code>runOnUiThread { ... }</code>-dal.</li>
+<li><strong>Room + Flow:</strong> a DAO támogatja a <strong><code>Flow</code></strong>-t (ilyenkor nem kell <code>suspend</code>, mert a Flow aszinkron, Coroutine-okkal dolgozik). Compose-ban: <code>val list by dao.getAllGrades().collectAsState(emptyList())</code>.</li>
+<li><strong>Application osztály:</strong> kezelheti az <code>AppDatabase</code> példányt (<code>val database by lazy { AppDatabase.getDatabase(this) }</code>), és <strong>kötelezően regisztrálni kell a Manifestben</strong> (<code>android:name=".MainApplication"</code>).</li>
+<li><strong>ViewModel + Room:</strong> egyedi <code>factory</code> kell, amely az <code>Application</code>-ön keresztül adja a DAO-t (<code>viewModelFactory { initializer { ... } }</code>); írás: <code>viewModelScope.launch { withContext(Dispatchers.IO) { dao.deleteAll() } }</code>.</li>
+<li><strong>Gradle:</strong> <code>ksp "androidx.room:room-compiler"</code>, <code>room-runtime</code>, <code>room-ktx</code>.</li>
+</ul>
+<p><strong>Architecture Components:</strong> <strong>Lifecycle/LifecycleObserver</strong> (életciklus-függő komponensek), <strong>LiveData</strong> (megfigyelhető adat), <strong>ViewModel</strong> (konfigurációváltozástól független UI-adat), <strong>Room</strong>.</p>
+<h3 id="sharedpreferences--datastore">14.4 SharedPreferences / DataStore</h3>
+<ul>
+<li><strong>Alaptípusok</strong> (int, long, float, String, boolean) <strong>kulcs–érték</strong> párokként (~Dictionary). Fájlban tárolódik, de ezt az OS elfedi. Újraindítást (alkalmazás, telefon) is túlél, mert <strong>fájlban tárolódik</strong>.</li>
+<li><strong>Láthatóság (mode):</strong> <code>MODE_PRIVATE</code> (csak a saját alkalmazás), <code>MODE_WORLD_READABLE</code> (bárki olvashatja), <code>MODE_WORLD_WRITABLE</code> (bárki írhatja is).</li>
+<li>Mire jó: default beállítások, UI állapot, Settings adatai. Több fájl is lehet egy alkalmazáshoz, nevük különbözteti meg: <code>getSharedPreferences(name, mode)</code>; ha elég egy egy Activityhez: <code>getPreferences()</code>.</li>
+</ul>
+<h3 id="fájlkezelés">14.5 Fájlkezelés</h3>
+<p>Két lemezterület:</p>
+<ul>
+<li><strong>Internal storage:</strong> védett, kizárólag az alkalmazás éri el (se a user, se más app).</li>
+<li><strong>External storage:</strong> a felhasználó által is írható/olvasható terület (SD kártya vagy belső, nem kivehető memória).</li>
+</ul>
+<p><strong>Internal storage:</strong></p>
+<ul>
+<li><code>openFileOutput(filename, mode)</code>: a filename nem tartalmazhat <code>/</code>-t (kivétel). Módok: <code>MODE_PRIVATE</code> (alap, felülír), <code>MODE_APPEND</code> (hozzáfűz). A WORLD_* nem javasolt, helyette <strong>ContentProvider</strong>.</li>
+<li>Olvasás: <code>openFileInput(filename)</code> (<code>FileNotFoundException</code>), a stream-et <code>close()</code>-zal le kell zárni.</li>
+<li><strong>Cache:</strong> <code>getCacheDir()</code>; kevés hely esetén az Android ezeket törli először, nem számíthatunk rájuk; ajánlás: max. ~1 MB.</li>
+<li><strong>Statikus fájlok:</strong> <code>res/raw</code>, telepítés után <strong>read-only</strong>; olvasás: <code>resources.openRawResource(R.raw.myfile)</code>.</li>
+</ul>
+<p><strong>Nyilvános lemezterület:</strong></p>
+<ul>
+<li>Bárki által írható/olvasható; USB storage módnál az alkalmazásoknak csak olvashatóvá válik; a felhasználó bármikor törölheti, másolhatja, módosíthatja, <strong>amit ide írunk, bármikor elveszhet</strong>.</li>
+<li><strong>Használat előtt ellenőrizni kell</strong> az elérhetőséget: <code>Environment.getExternalStorageState()</code> → <code>MEDIA_MOUNTED</code> (írható/olvasható), <code>MEDIA_MOUNTED_READ_ONLY</code> (csak olvasható).</li>
+<li><code>getExternalFilesDir(type)</code>: típusok: <code>null</code> (gyökér), <code>DIRECTORY_MUSIC</code>, <code>DIRECTORY_PICTURES</code>, <code>DIRECTORY_RINGTONES</code>, <code>DIRECTORY_DOWNLOADS</code>, <code>DIRECTORY_DCIM</code> (kamera), <code>DIRECTORY_MOVIES</code>.</li>
+<li><strong>MediaScanner</strong> indexel; ha egy könyvtárat ki akarunk zárni, <code>.nomedia</code> üres fájl kell (pl. a galériában ne látszódjanak az app fotói). Engedély: <code>WRITE_EXTERNAL_STORAGE</code>.</li>
+</ul>
+<hr>
+<h2 id="szálkezelés">15. Szálkezelés</h2>
+<ul>
+<li>Az alkalmazás indításakor a rendszer létrehoz egy <strong>main (UI) szálat</strong>. A hosszú műveletek blokkolják a felületet, ezért <strong>új szálba</strong> kell indítani őket, de <strong>a UI csak a fő szálból módosítható!</strong></li>
+<li><strong>Megoldások az eredmény UI-ra juttatására:</strong> <code>Activity.runOnUiThread(Runnable)</code>, <code>View.post()</code>, <code>View.postDelayed()</code>, <code>Handler</code>, (AsyncTask és LocalBroadcast: <strong>deprecated</strong>), külső libek (EventBus, Otto), <strong>Retrofit</strong>, <strong>Kotlin Coroutine</strong>.</li>
+<li>A szálakat le kell állítani (a <code>run()</code> ne maradjon végtelen ciklusban).</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">private</span> <span class="token keyword">inner</span> <span class="token keyword">class</span> MyThread <span class="token operator">:</span> <span class="token function">Thread</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">run</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">while</span> <span class="token punctuation">(</span>threadEnabled<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+      runOnUiThread <span class="token punctuation">{</span> Toast<span class="token punctuation">.</span><span class="token function">makeText</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token label symbol">@MainActivity</span><span class="token punctuation">,</span> <span class="token string">"Message"</span><span class="token punctuation">,</span> Toast<span class="token punctuation">.</span>LENGTH_LONG<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+      Thread<span class="token punctuation">.</span><span class="token function">sleep</span><span class="token punctuation">(</span><span class="token number">6000</span><span class="token punctuation">)</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token function">MyThread</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">start</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre>
+<ul>
+<li>A <strong>Service és az Activity</strong> is a main szálon fut. 5 másodperc blokkolás után megjelenik az <strong>ANR (Application Not Responding)</strong> ablak.</li>
+</ul>
+<hr>
+<h2 id="futási-idejű-engedélyek">16. Futási idejű engedélyek</h2>
+<ul>
+<li>Veszélyes/kritikus/személyes adatokat érintő műveletekhez <strong>engedély</strong> kell.</li>
+<li><strong>Régen (Android 6 előtt):</strong> Manifestben <code>&lt;uses-permission&gt;</code>, az összes engedély <strong>egyszer, telepítéskor</strong>.</li>
+<li><strong>Android 6-tól:</strong> az engedélyt <strong>futási időben</strong> kell elkérni. A felhasználó <strong>bármikor visszavonhatja</strong> a beállításokban.</li>
+<li><strong>Típusok:</strong> <strong>normal</strong> és <strong>dangerous</strong> permissions (futási kérés a dangerous-hoz).</li>
+</ul>
+<p><strong>Kérés folyamata:</strong></p>
+<ol>
+<li>Manifestben regisztrálás: <code>&lt;uses-permission android:name="android.permission.CALL_PHONE"/&gt;</code></li>
+<li><code>ContextCompat.checkSelfPermission(...)</code> → megvan-e már (<code>PERMISSION_GRANTED</code>)?</li>
+<li>Ha nincs: <code>shouldShowRequestPermissionRationale(...)</code>: ha a felhasználó már egyszer elutasította, <strong>magyarázatot</strong> mutatunk (dialógus), majd újra kérünk.</li>
+<li><code>requestPermissions(arrayOf(permission), REQUEST_CODE)</code>.</li>
+<li>Az eredményt az <strong><code>onRequestPermissionsResult(requestCode, permissions, grantResults)</code></strong> kezeli (engedélyezés vagy tiltás).</li>
+</ol>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">if</span> <span class="token punctuation">(</span>ContextCompat<span class="token punctuation">.</span><span class="token function">checkSelfPermission</span><span class="token punctuation">(</span><span class="token keyword">this</span><span class="token punctuation">,</span> Manifest<span class="token punctuation">.</span>permission<span class="token punctuation">.</span>CALL_PHONE<span class="token punctuation">)</span> <span class="token operator">!=</span> PackageManager<span class="token punctuation">.</span>PERMISSION_GRANTED<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span><span class="token function">shouldShowRequestPermissionRationale</span><span class="token punctuation">(</span>Manifest<span class="token punctuation">.</span>permission<span class="token punctuation">.</span>CALL_PHONE<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token function">showRationaleDialog</span><span class="token punctuation">(</span><span class="token operator">..</span><span class="token punctuation">.</span><span class="token punctuation">)</span>
+  <span class="token keyword">else</span> <span class="token function">requestPermissions</span><span class="token punctuation">(</span><span class="token function">arrayOf</span><span class="token punctuation">(</span>Manifest<span class="token punctuation">.</span>permission<span class="token punctuation">.</span>CALL_PHONE<span class="token punctuation">)</span><span class="token punctuation">,</span> REQUEST_CALL_STATE<span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<ul>
+<li><strong>Könyvtárak az egyszerűsítésre:</strong> PermissionsDispatcher (annotációk: <code>@RuntimePermissions</code>, <code>@NeedsPermission</code>, <code>@OnShowRationale</code>, <code>@OnPermissionDenied</code>, <code>@OnNeverAskAgain</code>), Dexter, Android Runtime Permission library, MayI.</li>
+<li><strong>Compose-ban:</strong> <code>rememberLauncherForActivityResult</code> (manuális), vagy az <strong>Accompanist permissions</strong> könyvtár (<code>rememberPermissionState(...)</code>, <code>status.isGranted</code>, <code>status.shouldShowRationale</code>, <code>launchPermissionRequest()</code>).</li>
+</ul>
+<p><strong>Legjobb gyakorlatok:</strong></p>
+<ul>
+<li>használjuk lehetőleg a rendszer beépített szolgáltatásait (pl. kamera appot)</li>
+<li><strong>csak a szükséges</strong> engedélyeket kérjük</li>
+<li>ne terheljük túl a felhasználót, <strong>csak akkor kérjünk, amikor szükség van rá</strong></li>
+<li>magyarázzuk el, <strong>miért</strong> kell</li>
+<li>teszteljük mindkét kezelést (manifest és kód) régi és új Android verziókon</li>
+</ul>
+<hr>
+<h2 id="intent-és-komponensek-közti-kommunikáció">17. Intent és komponensek közti kommunikáció</h2>
+<h3 id="lazán-csatolt-komponensek">17.1 Lazán csatolt komponensek</h3>
+<p>Az alkalmazások külön VM-példányban futnak (sandbox), a kritikus műveletekhez engedély kell, az alkalmazás komponensek halmaza. A komponensek <strong>alkalmazások között is</strong> kommunikálhatnak.</p>
+
+<table>
+<thead>
+<tr>
+<th>Forma</th>
+<th>Mire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Intent</strong></td>
+<td>egyik komponensből a másikba (új Activity indítása, zenelejátszó service indítása)</td>
+</tr>
+<tr>
+<td><strong>Broadcast Intent</strong></td>
+<td>egy komponensből mindenki másnak (pl. „akkufeszültség alacsony”)</td>
+</tr>
+<tr>
+<td><strong>ContentProvider</strong></td>
+<td>adatok szolgáltatása komponensek között (pl. névjegyzék)</td>
+</tr>
+</tbody>
+</table><p><strong>Az Intent mindig az Android runtime-on keresztül</strong> jut el a címzetthez.</p>
+<h3 id="intent-részei">17.2 Intent részei</h3>
+<ul>
+<li><strong>Component name:</strong> címzett osztály neve (ha üres, az Android keresi meg a megfelelőt)</li>
+<li><strong>Action:</strong> az elvárt vagy megtörtént esemény</li>
+<li><strong>Data:</strong> az adat (<strong>URI és MIME típus</strong>), amelyen az esemény értelmezett</li>
+<li><strong>Category:</strong> további kritériumok a feldolgozó komponenssel kapcsolatban</li>
+<li><strong>Extras:</strong> saját kulcs–érték párok</li>
+<li><strong>Flags:</strong> az Activity indításának lehetőségei</li>
+</ul>
+<h3 id="explicit-és-implicit-intent">17.3 Explicit és implicit Intent</h3>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Explicit</th>
+<th>Implicit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lényeg</td>
+<td><strong>konkrétan megnevezzük a cél komponenst (osztályt)</strong></td>
+<td><strong>a végrehajtandó feladatot írjuk le</strong>, a rendszer keresi a megfelelő komponenst</td>
+</tr>
+<tr>
+<td>Példa</td>
+<td><code>Intent(applicationContext, ListProductsActivity::class.java)</code></td>
+<td><code>Intent(Intent.ACTION_DIAL, Uri.parse("tel:0630-123-4567"))</code></td>
+</tr>
+</tbody>
+</table><ul>
+<li>Mindkettőt a <code>startActivity(intent)</code> indítja. Explicit hívásnál, ha az Activityből már van példány a memóriában, folytatódik, különben példányosítja.</li>
+<li>Implicit példák: telefonszám tárcsázása (<code>ACTION_DIAL</code>), névjegy kiválasztása (<code>ACTION_PICK</code> + <code>ContactsContract.Contacts.CONTENT_URI</code>).</li>
+</ul>
+<h3 id="intent-filter">17.4 Intent filter</h3>
+<ul>
+<li>A saját alkalmazás funkcióinak <strong>kiajánlása</strong> mások számára. A <strong>Manifestben</strong> kell deklarálni (a rendszernek már a komponens indítása előtt tudnia kell róla).</li>
+<li><strong>Ha nincs intent filter, a komponens csak explicit Intentet fogad.</strong> Ha van, explicit és implicit Intentet is kiszolgál.</li>
+</ul>
+<hr>
+<h2 id="contentprovider">18. ContentProvider</h2>
+<h3 id="motiváció">18.1 Motiváció</h3>
+<p>Az eddigi lehetőségek adatmegosztásra nem jók: az <strong>Intent data</strong> nem erre való; a <strong>SharedPreferences</strong> kényelmetlen sok adatnál, ismerni kell a kulcsokat, komplex adatstruktúrához használhatatlan; a <strong>nyilvános fájlok</strong> bármikor elérhetetlenné válhatnak, láthatók és törölhetők.</p>
+<p>A <strong>ContentProvider</strong> mechanizmus:</p>
+<ul>
+<li><strong>elérési réteget biztosít strukturált adatokhoz</strong></li>
+<li><strong>elfedi az adat tényleges tárolási módját</strong></li>
+<li>adatvédelem biztosítható</li>
+<li>a <strong>processzek közti adatmegosztást</strong> is megvalósítja</li>
+<li>az adatréteg és az üzleti logika elválasztását segíti</li>
+<li>a „natív” adatok (névjegyzék, naptár, SMS, fiókok) is így érhetők el</li>
+</ul>
+<h3 id="megvalósítás-és-elérés">18.2 Megvalósítás és elérés</h3>
+<ul>
+<li>Az absztrakt <code>ContentProvider</code> osztályból kell leszármaztatni, és a kötelező metódusokat implementálni. A tárolás módja szabad (SQLite a legegyszerűbb, de nem kötelező).</li>
+<li><strong>Lekérdezés:</strong> a <strong><code>ContentResolver</code></strong> végzi (csak ez tudja lekérdezni a providert). Lehet ugyanabban vagy másik alkalmazásban (processzben); az <strong>IPC-t</strong> az Android intézi, átlátszóan. Egy providerből egyszerre egy példány fut (singleton).</li>
+</ul>
+
+<table>
+<thead>
+<tr>
+<th>Művelet</th>
+<th>Hívás</th>
+<th>Visszatérés</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SELECT</td>
+<td><code>contentResolver.query(...)</code></td>
+<td><strong>Cursor</strong></td>
+</tr>
+<tr>
+<td>INSERT</td>
+<td><code>contentResolver.insert(...)</code></td>
+<td>a beszúrt adatra mutató <strong>URI</strong></td>
+</tr>
+<tr>
+<td>UPDATE</td>
+<td><code>contentResolver.update(...)</code></td>
+<td>érintett sorok <strong>száma</strong></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>contentResolver.delete(...)</code></td>
+<td>törölt sorok <strong>száma</strong></td>
+</tr>
+</tbody>
+</table><h3 id="content_uri">18.3 CONTENT_URI</h3>
+<p>Azonosítja a providert és azon belül a „táblát”. Pl. <code>content://user_dictionary/words</code>:</p>
+<ul>
+<li><code>content://</code>: séma (mindig jelen van)</li>
+<li><code>user_dictionary</code>: <strong>authority</strong>, a provider azonosítója (globálisan egyedi)</li>
+<li><code>words</code>: <strong>path</strong> (nem feltétlenül adatbázis tábla neve; egy provider több „táblát” kezelhet)</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">val</span> cursor <span class="token operator">=</span> contentResolver<span class="token punctuation">.</span><span class="token function">query</span><span class="token punctuation">(</span>
+  ContactsContract<span class="token punctuation">.</span>CommonDataKinds<span class="token punctuation">.</span>Phone<span class="token punctuation">.</span>CONTENT_URI<span class="token punctuation">,</span>
+  <span class="token function">arrayOf</span><span class="token punctuation">(</span>Phone<span class="token punctuation">.</span>DISPLAY_NAME<span class="token punctuation">,</span> Phone<span class="token punctuation">.</span>NUMBER<span class="token punctuation">)</span><span class="token punctuation">,</span>
+  Phone<span class="token punctuation">.</span>DISPLAY_NAME <span class="token operator">+</span> <span class="token string">" LIKE '%Tamás%'"</span><span class="token punctuation">,</span> <span class="token keyword">null</span><span class="token punctuation">,</span>
+  Phone<span class="token punctuation">.</span>DISPLAY_NAME <span class="token operator">+</span> <span class="token string">" DESC"</span><span class="token punctuation">)</span>
+<span class="token keyword">while</span> <span class="token punctuation">(</span>cursor<span class="token punctuation">.</span><span class="token function">moveToNext</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token keyword">val</span> name <span class="token operator">=</span> cursor<span class="token punctuation">.</span><span class="token function">getString</span><span class="token punctuation">(</span>cursor<span class="token punctuation">.</span><span class="token function">getColumnIndex</span><span class="token punctuation">(</span>Phone<span class="token punctuation">.</span>DISPLAY_NAME<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+</code></pre>
+<p>Naptár beszúrása: <code>ContentValues</code> (<code>DTSTART</code>, <code>DTEND</code>, <code>TITLE</code>, <code>DESCRIPTION</code>, <code>CALENDAR_ID</code>, <code>EVENT_TIMEZONE</code>) + <code>contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)</code>.</p>
+<hr>
+<h2 id="compose-side-effect-ek">19. Compose Side Effect-ek</h2>
+<ul>
+<li>A <strong>side effect</strong> olyan művelet, amely a composable függvényen <strong>kívüli állapotot</strong> változtat (adatbázis frissítés, hálózati hívás, naplózás, feliratkozás). Szabályozott és kiszámítható módon, a UI renderelési logikától elkülönítve kell végezni.</li>
+<li><strong>Előnyök:</strong> jobb teljesítmény, kódszervezés, hibakeresés.</li>
+</ul>
+
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Működés</th>
+<th>Tipikus használat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>SideEffect</code></strong></td>
+<td><strong>minden sikeres recomposition után</strong> lefut</td>
+<td>naplózás, külső objektum értesítése</td>
+</tr>
+<tr>
+<td><strong><code>LaunchedEffect(key)</code></strong></td>
+<td><strong>coroutine-t indít</strong>, amikor a composable belép a kompozícióba, és újra, ha a <strong>kulcs megváltozik</strong>. Ha a composable kikerül a kompozícióból, a coroutine <strong>automatikusan törlődik</strong>. <code>key1 = Unit</code>: csak a belépéskor fut</td>
+<td>hosszú műveletek (hálózat, animáció) UI szál blokkolása nélkül</td>
+</tr>
+<tr>
+<td><strong><code>DisposableEffect(key)</code></strong></td>
+<td>a belépéskor lefut, és <strong><code>onDispose { }</code></strong> blokkot ad, amely a composable <strong>eltávolításakor</strong> fut</td>
+<td>erőforrás-takarítás: eseményfigyelők leiratkozása, animációk</td>
+</tr>
+</tbody>
+</table><pre class=" language-kotlin"><code class="prism  language-kotlin">SideEffect <span class="token punctuation">{</span> Log<span class="token punctuation">.</span><span class="token function">d</span><span class="token punctuation">(</span><span class="token string">"TAG"</span><span class="token punctuation">,</span> <span class="token string">"Count is <span class="token interpolation"><span class="token delimiter variable">${</span>count<span class="token punctuation">.</span>value<span class="token delimiter variable">}</span></span>"</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>                   <span class="token comment">// minden recompositionnél</span>
+
+<span class="token function">LaunchedEffect</span><span class="token punctuation">(</span>key1 <span class="token operator">=</span> Unit<span class="token punctuation">)</span> <span class="token punctuation">{</span> Toast<span class="token punctuation">.</span><span class="token function">makeText</span><span class="token punctuation">(</span>context<span class="token punctuation">,</span> <span class="token string">"Hello"</span><span class="token punctuation">,</span> Toast<span class="token punctuation">.</span>LENGTH_LONG<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+
+<span class="token function">DisposableEffect</span><span class="token punctuation">(</span>key1 <span class="token operator">=</span> Unit<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  Toast<span class="token punctuation">.</span><span class="token function">makeText</span><span class="token punctuation">(</span>context<span class="token punctuation">,</span> <span class="token string">"Enter to composition"</span><span class="token punctuation">,</span> Toast<span class="token punctuation">.</span>LENGTH_LONG<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  onDispose <span class="token punctuation">{</span> Toast<span class="token punctuation">.</span><span class="token function">makeText</span><span class="token punctuation">(</span>context<span class="token punctuation">,</span> <span class="token string">"Leave composition"</span><span class="token punctuation">,</span> Toast<span class="token punctuation">.</span>LENGTH_LONG<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<hr>
+<h2 id="broadcastreceiver">20. BroadcastReceiver</h2>
+<h3 id="broadcast-események">20.1 Broadcast események</h3>
+<ul>
+<li><strong>Rendszerszintű eseményekre</strong> feliratkozhatunk. Az <strong>Intent</strong> írja le az eseményt. Sok beépített broadcast intent van, de lehet egyedi is.</li>
+<li>Példák: <code>ACTION_TIME_TICK</code>, <code>ACTION_TIME_CHANGED</code>, <code>ACTION_TIMEZONE_CHANGED</code>, <code>ACTION_BOOT_COMPLETED</code>, <code>ACTION_PACKAGE_ADDED/REMOVED</code>, <code>ACTION_BATTERY_CHANGED</code>, <code>ACTION_POWER_CONNECTED/DISCONNECTED</code>, <code>ACTION_SHUTDOWN</code>, <code>ACTION_PHONE_STATE_CHANGED</code>, <code>android.provider.Telephony.SMS_RECEIVED</code>.</li>
+<li><strong>Saját broadcast</strong> is küldhető (Activity-ből, Service-ből): <code>sendBroadcast(...)</code>; lehet Extra és Data része.</li>
+</ul>
+<h3 id="receiver-létrehozása">20.2 Receiver létrehozása</h3>
+<ul>
+<li><strong>BroadcastReceiver</strong> osztályból származtatunk, felülírjuk az <strong><code>onReceive()</code></strong>-et. <strong>Nem Activity, nincs UI-ja</strong>, de képes Activity-t indítani.</li>
+<li><strong>Regisztráció:</strong> <strong>Manifestben</strong> (<code>&lt;receiver&gt;</code> + <code>&lt;intent-filter&gt;</code>) <strong>vagy kódból</strong> (dinamikusan). Bizonyos action-öknél (pl. <code>TIME_TICK</code>) nem mindegy, melyiket választjuk.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">class</span> OutgoingCallReceiver <span class="token operator">:</span> <span class="token function">BroadcastReceiver</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onReceive</span><span class="token punctuation">(</span>context<span class="token operator">:</span> Context<span class="token punctuation">,</span> intent<span class="token operator">:</span> Intent<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    <span class="token keyword">val</span> outNumber <span class="token operator">=</span> intent<span class="token punctuation">.</span><span class="token function">getStringExtra</span><span class="token punctuation">(</span>Intent<span class="token punctuation">.</span>EXTRA_PHONE_NUMBER<span class="token punctuation">)</span>
+    Toast<span class="token punctuation">.</span><span class="token function">makeText</span><span class="token punctuation">(</span>context<span class="token punctuation">,</span> outNumber<span class="token punctuation">,</span> Toast<span class="token punctuation">.</span>LENGTH_LONG<span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">show</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<pre class=" language-xml"><code class="prism  language-xml"><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>receiver</span> <span class="token attr-name"><span class="token namespace">android:</span>name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>.OutgoingCallReceiver<span class="token punctuation">"</span></span><span class="token punctuation">&gt;</span></span>
+  <span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>intent-filter</span><span class="token punctuation">&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;</span>action</span> <span class="token attr-name"><span class="token namespace">android:</span>name</span><span class="token attr-value"><span class="token punctuation">=</span><span class="token punctuation">"</span>android.intent.action.NEW_OUTGOING_CALL<span class="token punctuation">"</span></span><span class="token punctuation">/&gt;</span></span><span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>intent-filter</span><span class="token punctuation">&gt;</span></span>
+<span class="token tag"><span class="token tag"><span class="token punctuation">&lt;/</span>receiver</span><span class="token punctuation">&gt;</span></span>
+</code></pre>
+<ul>
+<li><strong><code>abortBroadcast()</code>:</strong> megakadályozza a továbbdobást (rendezett broadcastnál; pl. a fülhallgató gombját ne kapja meg a zenelejátszó is). Az SMS receiver <code>android:priority="1000"</code> prioritást kap (hogy előbb kapja meg).</li>
+<li><strong>SMS fogadás:</strong> <code>RECEIVE_SMS</code> engedély + <code>SMS_RECEIVED</code> action; az <code>intent.extras.get("pdus")</code> bájt tömbjéből <code>SmsMessage.createFromPdu(pdu)</code> → <code>originatingAddress</code>, <code>messageBody</code>.</li>
+<li><strong>Indítás bootkor:</strong> <code>android.intent.action.BOOT_COMPLETED</code> receiver a Manifestben; az <code>onReceive()</code>-ben elindíthatjuk a szükséges komponenst (pl. mindig futó Service).</li>
+</ul>
+<hr>
+<h2 id="hálózati-kommunikáció-http-json-retrofit">21. Hálózati kommunikáció, HTTP, JSON, Retrofit</h2>
+<h3 id="áttekintés">21.1 Áttekintés</h3>
+<ul>
+<li><strong>Rövid távú:</strong> NFC, infra, Bluetooth, WiFi Direct/P2P.</li>
+<li><strong>Hosszabb távú / internet alapú:</strong> UDP, TCP/IP (Socket, ServerSocket), <strong>HTTP (REST)</strong>, SOAP webservice (nem ajánlott, kSoap2).</li>
+<li>Tipikus architektúra: mobil kliens ↔ (HTTP/REST) ↔ szerver/felhő.</li>
+<li>A HTTP az egyik leggyakoribb technológia: GET, POST, PUT, DELETE, teljes <strong>HTTPS</strong> támogatás, certificate import, REST.</li>
+</ul>
+<h3 id="http-kapcsolatok-kezelése">21.2 HTTP kapcsolatok kezelése</h3>
+<ul>
+<li><strong>Engedély:</strong> <code>&lt;uses-permission android:name="android.permission.INTERNET"/&gt;</code></li>
+<li><strong>Új szálban</strong> kell végrehajtani (a main szálon tilos hálózati hívás).</li>
+<li><strong>Ellenőrizzük a HTTP válaszkódot</strong>, és legyen alapos hibakezelés.</li>
+<li><strong>Timeout</strong> kötelező: <code>conn.connectTimeout = 10000</code> (kapcsolat megnyitására), <code>conn.readTimeout = 10000</code> (eredmény kiolvasására).</li>
+<li><strong>Header:</strong> <code>conn.setRequestProperty("Content-Type", "application/json")</code>, süti: <code>setRequestProperty("Cookie", "sessionid=abc;age=15")</code>.</li>
+<li><strong>Cleartext HTTP</strong> (nem HTTPS) tiltott alapból; engedélyezés a Manifestben: <code>android:usesCleartextTraffic="true"</code>.</li>
+</ul>
+<p><strong>URL felbontása:</strong> <code>http://api.openweathermap.org/data/2.5/weather?q=Budapest&amp;units=metric&amp;appid=...</code> → protokoll (<code>http://</code>), host (<code>api.openweathermap.org</code>), path (<code>/data/2.5/weather</code>), paraméterek (<code>q=...&amp;units=...&amp;appid=...</code>).</p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">val</span> url <span class="token operator">=</span> <span class="token function">URL</span><span class="token punctuation">(</span><span class="token string">"http://myserver.com/api/getitems"</span><span class="token punctuation">)</span>
+<span class="token keyword">val</span> conn <span class="token operator">=</span> url<span class="token punctuation">.</span><span class="token function">openConnection</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token keyword">as</span> HttpURLConnection
+reader <span class="token operator">=</span> <span class="token function">BufferedReader</span><span class="token punctuation">(</span><span class="token function">InputStreamReader</span><span class="token punctuation">(</span>conn<span class="token punctuation">.</span>inputStream<span class="token punctuation">)</span><span class="token punctuation">)</span>      <span class="token comment">// GET</span>
+<span class="token comment">// POST: conn.requestMethod = "POST"; conn.doOutput = true; conn.outputStream.write(content)</span>
+</code></pre>
+<h3 id="json">21.3 JSON</h3>
+<ul>
+<li><strong>JSON</strong> (JavaScript Object Notation): objektumok <code>{}</code>, tömbök <code>[]</code>, kulcs–érték <code>"kulcs": érték</code>.</li>
+<li><strong>Beépített API:</strong> <code>JSONObject</code> (<code>getString</code>, <code>getJSONObject</code>, <code>getJSONArray</code>), <code>JSONArray</code>.</li>
+<li><strong>Külső könyvtárak:</strong> <strong>Moshi</strong>, <strong>GSON</strong>, kotlinx.serialization. Adat osztály generálása JSON-ból: jsonschema2pojo, JsonToKotlinClass plugin.</li>
+<li><strong>XML:</strong> beépített parser, SimpleXML. <strong>Más formátumok:</strong> CSV, TSV.</li>
+<li>REST API tesztelés: <strong>Postman</strong>.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token annotation builtin">@JsonClass</span><span class="token punctuation">(</span>generateAdapter <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">)</span>                    <span class="token comment">// Moshi codegen</span>
+<span class="token keyword">class</span> <span class="token function">MoneyResult</span><span class="token punctuation">(</span><span class="token keyword">val</span> rates<span class="token operator">:</span> Rates<span class="token operator">?</span><span class="token punctuation">,</span> <span class="token keyword">val</span> base<span class="token operator">:</span> String<span class="token operator">?</span><span class="token punctuation">,</span> <span class="token keyword">val</span> date<span class="token operator">:</span> String<span class="token operator">?</span><span class="token punctuation">)</span>
+</code></pre>
+<p>(A JSON mezőinek neve és a Kotlin osztály mezői egyeznek.)</p>
+<h3 id="retrofit">21.4 Retrofit</h3>
+<ul>
+<li><strong>REST library</strong> (a többi: Volley, RESTLet, OkHttp; a Retrofit az <strong>OkHttp</strong>-re épül). A <strong>HTTP API-t Java/Kotlin interface-ként</strong> írjuk le <strong>annotációkkal</strong> (URL, query paraméterek, body objektum konverzió: JSON, protocol buffers; multipart request, fájlfeltöltés).</li>
+<li>A konkrét implementációt a <code>Retrofit</code> osztály generálja. A hívás lehet <strong>szinkron és aszinkron</strong>.</li>
+</ul>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">interface</span> CurrencyExchangeAPI <span class="token punctuation">{</span>
+  <span class="token annotation builtin">@GET</span><span class="token punctuation">(</span><span class="token string">"/latest"</span><span class="token punctuation">)</span>
+  <span class="token keyword">fun</span> <span class="token function">getRates</span><span class="token punctuation">(</span><span class="token annotation builtin">@Query</span><span class="token punctuation">(</span><span class="token string">"base"</span><span class="token punctuation">)</span> base<span class="token operator">:</span> String<span class="token punctuation">)</span><span class="token operator">:</span> Call<span class="token operator">&lt;</span>MoneyResult<span class="token operator">&gt;</span>
+<span class="token punctuation">}</span>
+<span class="token keyword">val</span> retrofit <span class="token operator">=</span> Retrofit<span class="token punctuation">.</span><span class="token function">Builder</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">.</span><span class="token function">baseUrl</span><span class="token punctuation">(</span><span class="token string">"http://data.fixer.io/api/"</span><span class="token punctuation">)</span>
+  <span class="token punctuation">.</span><span class="token function">addConverterFactory</span><span class="token punctuation">(</span>MoshiConverterFactory<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>      <span class="token comment">// JSON ↔ objektum konverzió</span>
+  <span class="token punctuation">.</span><span class="token function">build</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+<span class="token keyword">val</span> api <span class="token operator">=</span> retrofit<span class="token punctuation">.</span><span class="token function">create</span><span class="token punctuation">(</span>CurrencyExchangeAPI<span class="token operator">::</span><span class="token keyword">class</span><span class="token punctuation">.</span>java<span class="token punctuation">)</span>
+
+api<span class="token punctuation">.</span><span class="token function">getRates</span><span class="token punctuation">(</span><span class="token string">"EUR"</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">enqueue</span><span class="token punctuation">(</span><span class="token keyword">object</span> <span class="token operator">:</span> Callback<span class="token operator">&lt;</span>MoneyResult<span class="token operator">&gt;</span> <span class="token punctuation">{</span>      <span class="token comment">// aszinkron</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onFailure</span><span class="token punctuation">(</span>call<span class="token operator">:</span> Call<span class="token operator">&lt;</span>MoneyResult<span class="token operator">&gt;</span><span class="token punctuation">,</span> t<span class="token operator">:</span> Throwable<span class="token punctuation">)</span> <span class="token punctuation">{</span> tvResult<span class="token punctuation">.</span>text <span class="token operator">=</span> t<span class="token punctuation">.</span>message <span class="token punctuation">}</span>
+  <span class="token keyword">override</span> <span class="token keyword">fun</span> <span class="token function">onResponse</span><span class="token punctuation">(</span>call<span class="token operator">:</span> Call<span class="token operator">&lt;</span>MoneyResult<span class="token operator">&gt;</span><span class="token punctuation">,</span> response<span class="token operator">:</span> Response<span class="token operator">&lt;</span>MoneyResult<span class="token operator">&gt;</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    tvResult<span class="token punctuation">.</span>text <span class="token operator">=</span> response<span class="token punctuation">.</span><span class="token function">body</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">?</span><span class="token punctuation">.</span>rates<span class="token operator">?</span><span class="token punctuation">.</span>HUF<span class="token punctuation">.</span><span class="token function">toString</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+</code></pre>
+<ul>
+<li><strong>Annotációk:</strong> <code>@GET</code>, <code>@POST</code>, <code>@Path("item")</code>, <code>@Query("base")</code>, <code>@Body</code>.</li>
+<li><strong>Gradle:</strong> <code>retrofit</code>, <code>converter-moshi</code> (Moshi) vagy kotlinx-serialization converter (<code>Json.asConverterFactory("application/json".toMediaType())</code>), <code>kapt moshi-kotlin-codegen</code>.</li>
+</ul>
+<p><strong>Retrofit + ViewModel + Compose (UI állapot):</strong></p>
+<pre class=" language-kotlin"><code class="prism  language-kotlin"><span class="token keyword">sealed</span> <span class="token keyword">interface</span> MoneyUiState <span class="token punctuation">{</span>
+  <span class="token keyword">data</span> <span class="token keyword">class</span> <span class="token function">Success</span><span class="token punctuation">(</span><span class="token keyword">val</span> moneyRates<span class="token operator">:</span> MoneyRates<span class="token punctuation">)</span> <span class="token operator">:</span> MoneyUiState
+  <span class="token keyword">object</span> Error <span class="token operator">:</span> MoneyUiState
+  <span class="token keyword">object</span> Loading <span class="token operator">:</span> MoneyUiState
+<span class="token punctuation">}</span>
+<span class="token keyword">class</span> MoneyViewModel <span class="token operator">:</span> <span class="token function">ViewModel</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">var</span> moneyUiState<span class="token operator">:</span> MoneyUiState <span class="token keyword">by</span> <span class="token function">mutableStateOf</span><span class="token punctuation">(</span>MoneyUiState<span class="token punctuation">.</span>Loading<span class="token punctuation">)</span>
+  <span class="token keyword">fun</span> <span class="token function">getRates</span><span class="token punctuation">(</span>accessKey<span class="token operator">:</span> String<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+    moneyUiState <span class="token operator">=</span> MoneyUiState<span class="token punctuation">.</span>Loading
+    viewModelScope<span class="token punctuation">.</span><span class="token function">launch</span> <span class="token punctuation">{</span>
+      moneyUiState <span class="token operator">=</span> <span class="token keyword">try</span> <span class="token punctuation">{</span> MoneyUiState<span class="token punctuation">.</span><span class="token function">Success</span><span class="token punctuation">(</span>MoneyApi<span class="token punctuation">.</span>retrofitService<span class="token punctuation">.</span><span class="token function">getRates</span><span class="token punctuation">(</span>accessKey<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token punctuation">}</span>
+                     <span class="token keyword">catch</span> <span class="token punctuation">(</span>e<span class="token operator">:</span> Exception<span class="token punctuation">)</span> <span class="token punctuation">{</span> MoneyUiState<span class="token punctuation">.</span>Error <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+<span class="token comment">// Composable:</span>
+<span class="token keyword">when</span> <span class="token punctuation">(</span>moneyViewModel<span class="token punctuation">.</span>moneyUiState<span class="token punctuation">)</span> <span class="token punctuation">{</span>
+  <span class="token keyword">is</span> MoneyUiState<span class="token punctuation">.</span>Loading <span class="token operator">-&gt;</span> <span class="token function">CircularProgressIndicator</span><span class="token punctuation">(</span><span class="token punctuation">)</span>
+  <span class="token keyword">is</span> MoneyUiState<span class="token punctuation">.</span>Success <span class="token operator">-&gt;</span> <span class="token function">ResultScreen</span><span class="token punctuation">(</span><span class="token operator">..</span><span class="token punctuation">.</span><span class="token punctuation">)</span>
+  <span class="token keyword">is</span> MoneyUiState<span class="token punctuation">.</span>Error   <span class="token operator">-&gt;</span> <span class="token function">Text</span><span class="token punctuation">(</span><span class="token string">"Error..."</span><span class="token punctuation">)</span>
+<span class="token punctuation">}</span>
+</code></pre>
+<p>A <code>viewModelScope.launch</code> coroutine, a hívás nem blokkolja a UI szálat (suspend függvény a Retrofit interface-ben).</p>
+<hr>
+<h2 id="rövid-távú-és-alacsony-szintű-kommunikáció-nfc-bluetooth-tcp-udp">22. Rövid távú és alacsony szintű kommunikáció (NFC, Bluetooth, TCP, UDP)</h2>
+<h3 id="nfc-near-field-communication">22.1 NFC (Near Field Communication)</h3>
+<ul>
+<li><strong>Rövidtávú vezeték nélküli</strong> technológia, <strong>&lt; 4 cm</strong>. Kis méretű adatátvitel NFC tag ↔ telefon, illetve telefon ↔ telefon között.</li>
+<li><strong>NDEF</strong> (NFC Data Exchange Format): az NFC Forum által meghatározott formátum.</li>
+<li><strong>Tagek:</strong> írható/olvasható/egyszer írható; a bonyolultabbak számolhatnak, kriptográfiai hardverük lehet, akár kódot is futtathatnak.</li>
+<li><strong>NFC Beam:</strong> NDEF üzenet küldése két Android készülék között, felderítés nélkül, hatótávon belül automatikusan épül a kapcsolat.</li>
+<li><strong>Tag Dispatch System:</strong> a beolvasott tagre a rendszer a megfelelő Activity-t indítja.</li>
+<li><strong>Használat lépései:</strong>
+<ul>
+<li>engedély: <code>&lt;uses-permission android:name="android.permission.NFC" /&gt;</code></li>
+<li>minimum verzió: <code>&lt;uses-sdk android:minSdkVersion="10"/&gt;</code></li>
+<li>hardver követelmény: <code>&lt;uses-feature android:name="android.hardware.nfc" android:required="true" /&gt;</code> (így nem jelenik meg a Playen az NFC nélküli eszközöknek)</li>
+<li>az Activity intent filterében: action <code>android.nfc.action.NDEF_DISCOVERED</code>, category <code>DEFAULT</code>, <code>&lt;data android:mimeType="text/plain" /&gt;</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="bluetooth">22.2 Bluetooth</h3>
+<p>Hagyományos Bluetooth és Bluetooth LE API-k. Osztályok: <strong>BluetoothAdapter</strong> (felderítés, párosítások, <code>BluetoothDevice</code> példányosítása, server socket), <strong>BluetoothDevice</strong> (távoli eszköz), <strong>BluetoothSocket / BluetoothServerSocket</strong>, BluetoothClass (read-only tulajdonságok), BluetoothProfile.</p>
+<h3 id="tcpip-és-udp">22.3 TCP/IP és UDP</h3>
+<ul>
+<li><strong>TCP:</strong> <code>java.net.Socket</code> (kapcsolat nyitása), <code>java.net.ServerSocket</code> (bejövő kapcsolatok fogadása); localhoston az alkalmazások egymással is kommunikálhatnak; <code>InputStream</code>/<code>OutputStream</code>.</li>
+<li><strong>UDP:</strong> <code>DatagramSocket</code> + <code>DatagramPacket</code> (<code>socket.send(p)</code>, <code>socket.receive(packet)</code>); <code>setBroadcast(true)</code> szórásnál.</li>
+<li><strong>Kryonet:</strong> Java könyvtár TCP/UDP kliens-szerver kommunikációhoz, Kryo sorosítással (objektumok küldése hálózaton), játékokhoz kiváló, szolgáltatásfelderítést is támogat.</li>
+</ul>
+<hr>
+<h2 id="baas-firebase-push-értesítés">23. BaaS, Firebase, push értesítés</h2>
+<h3 id="baas-backend-as-a-service">23.1 BaaS (Backend as a Service)</h3>
+<ul>
+<li>~2011 körül jelent meg. <strong>A szerver- és háttérfeladatokat automatikusan ellátja</strong>, a mobil fejlesztők tehermentesítésére. Példák: <strong>Firebase</strong>, Backendless, Buddy, StackMob, Kinvey, Kumulos, Google Mobile Backend.</li>
+<li><strong>Képességek:</strong> felhasználókezelés, perzisztencia (táblák, backup), offline támogatás, fájlkezelés, verziókezelés, analytics, kódgenerálás, dinamikus kód futtatás, media streaming, geolocation, közösségi hálózatok, <strong>push értesítés</strong>.</li>
+<li><strong>Hátrányok:</strong>
+<ul>
+<li>félelem a felhő szolgáltatásoktól</li>
+<li><strong>lock-in effektus</strong> (nehéz váltani, nincs közös interfész)</li>
+<li>BaaS-specifikus UI elemek (pl. Parse)</li>
+<li><strong>adatszuverenitás</strong> (EU vs. USA)</li>
+<li>számlázás</li>
+</ul>
+</li>
+</ul>
+<h3 id="firebase">23.2 Firebase</h3>
+<ul>
+<li><strong>Authentication:</strong> <code>FirebaseAuth.getInstance().signInWithEmailAndPassword(email, pw).addOnCompleteListener { if (it.isSuccessful) ... else ... }</code>.</li>
+<li><strong>Firestore:</strong> rugalmas, méretezhető felhő adatbázis mobilra, webre és szerverre. Valós idejű figyelőkkel szinkronban tartja az ügyfélalkalmazásokat, <strong>offline támogatás</strong>, expresszív lekérdezés, integráció a Cloud Functionsszel.
+<ul>
+<li><strong>Adatstruktúra:</strong> <strong>Collection</strong> (~tábla), <strong>Document</strong> (~sor), <strong>Data/mező</strong> (~oszlop).</li>
+<li><strong>Beszúrás:</strong> <code>db.collection("posts").add(post).addOnSuccessListener { ... }.addOnFailureListener { ... }</code>.</li>
+<li><strong>Lekérdezés valós időben:</strong> <code>query.addSnapshotListener(...)</code>: a <code>DocumentChange.Type</code> lehet <code>ADDED</code>, <code>MODIFIED</code>, <code>REMOVED</code>. A listener-t le kell iratkoztatni (<code>listener.remove()</code>, pl. <code>onDestroy()</code>-ban).</li>
+</ul>
+</li>
+</ul>
+<h3 id="push-értesítés-fcm">23.3 Push értesítés (FCM)</h3>
+<ul>
+<li><strong>Probléma:</strong> a szerver szeretné tájékoztatni a klienseket valamiről. Az eddigi megoldás a <strong>polling</strong> (a kliens időközönként lekérdez), ami <strong>lassú és nem valós idejű</strong>.</li>
+<li><strong>Megoldás: Firebase Cloud Messaging (FCM)</strong>: a szerver kezdeményez. Szerver és kliens oldali implementáció is kell.</li>
+</ul>
+<hr>
+<h2 id="service-komponens">24. Service komponens</h2>
+<h3 id="mi-a-service">24.1 Mi a Service?</h3>
+<ul>
+<li><strong>Hosszabb ideig tartó, háttérben futó feladat, felhasználói beavatkozás nélkül, nincs UI-ja.</strong> Más komponensek/alkalmazások számára is szolgáltathat funkciókat.</li>
+<li>Bármely komponens elindíthatja, és <strong>akkor is futva maradhat, amikor a hívó (pl. Activity) megáll</strong> (pl. másik alkalmazásra váltunk).</li>
+<li>Ugyanúgy <strong>Intenttel</strong> indítjuk. Más alkalmazás komponensei is kapcsolódhatnak (IPC), ez letiltható.</li>
+<li>Példák: zenelejátszó, hosszú hálózati kommunikáció (torrent), GPS pozíciókövetés.</li>
+</ul>
+<h3 id="két-működési-típus">24.2 Két működési típus</h3>
+
+<table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Started (Unbound)</strong></th>
+<th><strong>Bound</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Indítás</td>
+<td><code>startService(intent)</code></td>
+<td>komponens csatlakozik hozzá (<code>bindService</code>)</td>
+</tr>
+<tr>
+<td>Futás</td>
+<td>a hívó megsemmisülése <strong>után is</strong> fut</td>
+<td>amíg van hozzákapcsolódott komponens</td>
+</tr>
+<tr>
+<td>Jellemző</td>
+<td>egy konkrét feladat (pl. egy fájl feltöltése/letöltése), nem folytonos szolgáltatás</td>
+<td>kliens–szerver jellegű interfész (vezérlés, kommunikáció)</td>
+</tr>
+<tr>
+<td>Leállítás</td>
+<td><strong>a Service magát <code>stopSelf()</code>-fel, vagy a hívó <code>stopService(intent)</code>-tel</strong>. Az operációs rendszer nem állítja le</td>
+<td>az utolsó kliens lecsatlakozása után</td>
+</tr>
+<tr>
+<td>Callback</td>
+<td><code>onStartCommand()</code></td>
+<td><code>onBind()</code></td>
+</tr>
+</tbody>
+</table><ul>
+<li><strong>Megvalósítás:</strong> <code>Service</code> (vagy beépített gyerek) osztályból származtatunk, és megvalósítjuk a callback-eket (<code>onStartCommand()</code>, <code>onBind()</code>). Be kell jegyezni a Manifestben.</li>
+<li><strong>Fontos:</strong> a Service <strong>alapértelmezetten a processz fő szálában fut</strong>, nem kap külön szálat! Erőforrásigényes műveletekhez (titkosítás, enkódolás, zenelejátszás, hálózat) <strong>kézzel kell új szálat indítani</strong>, különben 5 mp után <strong>ANR</strong> (mint az Activity-nél).</li>
+<li>Gyakorló feladat: Service, amely 5 másodpercenként kiírja az aktuális időt.</li>
+</ul>
+<hr>
+<h2 id="kitekintés-ai-ndk-ios-crossplatform-cicd-di">25. Kitekintés: AI, NDK, iOS, crossplatform, CI/CD, DI</h2>
+<h3 id="generatív-ai-mobilon">25.1 Generatív AI mobilon</h3>
+<ul>
+<li><strong>Gemini</strong> Android SDK (Google AI client SDK, <code>generativeai</code> függőség, <strong>API kulcs</strong> a Google AI Studióból), OpenAI API.</li>
+<li>Használat: <code>GenerativeModel(modelName, apiKey).generateContent(prompt)</code> (suspend, ViewModelben <code>viewModelScope.launch(Dispatchers.IO)</code>), az eredmény <code>StateFlow</code>-ban (<code>collectAsState()</code>).</li>
+<li>Felhasználási példák: egyszerű és komplex promptok (prompt engineering), speciális formátumok (CSV, XML, JSON), <strong>multimodal</strong> AI (fájlok, képek, hang), <strong>RAG</strong> (Retrieval Augmented Generation), <strong>agentic AI</strong>.</li>
+</ul>
+<h3 id="ndk-és-custom-rom">25.2 NDK és Custom ROM</h3>
+<p><strong>NDK:</strong> natív (C/C++) kód, <strong>JNI</strong> (Java Native Interface) kapcsolattal (<code>JNI_OnLoad</code>, <code>RegisterNatives</code>); teljesítménykritikus részekhez. <strong>Custom ROM:</strong> saját Android build.</p>
+<h3 id="ios-és-swiftui">25.3 iOS és SwiftUI</h3>
+<p><strong>Swift</strong> (modern, típusbiztos, gyors) és <strong>SwiftUI</strong> (deklaratív UI keretrendszer az összes Apple platformra; állapotkezelés, adatkötés, animációk). A <strong>SwiftUI és a Jetpack Compose</strong> koncepciója hasonló (deklaratív, állapot alapú; <code>@State</code> ↔ <code>remember</code>/<code>mutableStateOf</code>, <code>HStack</code>/<code>VStack</code> ↔ <code>Row</code>/<code>Column</code>).</p>
+<h3 id="crossplatform-megoldások">25.4 Crossplatform megoldások</h3>
+<ul>
+<li>(Reszponzív weboldal), <strong>Kotlin Multiplatform / Compose Multiplatform</strong> (közös kódbázis: Android, iOS, Desktop, Web (alpha)), <strong>Flutter</strong> (a natív alkalmazás egy rajzvászon, a Flutter pixeleket rajzol bele; UI és logika <strong>Dart</strong> nyelven), MAUI, React Native, NativeScript.</li>
+<li>KMP kezdéshez: Android Studio, Xcode (csak Macen), JDK; Compose Multiplatform Wizard.</li>
+</ul>
+<h3 id="egyéb">25.5 Egyéb</h3>
+<ul>
+<li><strong>USB Host API:</strong> USB eszközök kezelése.</li>
+<li><strong>CI/CD:</strong> Jenkins, GitLab CI, Bitrise.</li>
+<li><strong>Dependency Injection (DI):</strong> az objektumot használó komponensnek nem kell tudnia annak létrehozásáról és életciklusáról; a DI keretrendszer kezeli. <strong>Előnyök:</strong> a lényeges kódra lehet koncentrálni, <strong>könnyebb tesztelés</strong> (pl. <code>NetworkApi</code> helyett <code>FakeNetworkApi</code>), újrafelhasználható és kicserélhető modulok, build type szerinti igazítás (debug/release logger), transzparens életciklus (scope, singleton).
+<ul>
+<li><strong>Hilt (Android):</strong> <code>@Inject</code>, <code>@Module</code>, <code>@InstallIn</code>, <code>@Provides</code>, <code>@Singleton</code>.</li>
+</ul>
+</li>
+<li><strong>Android újdonságok:</strong> Slices, App Actions, AI integráció, megújult navigáció.</li>
+</ul>
+<hr>
+<h2 id="architektúra-és-szoftverfejlesztési-elvek">26. Architektúra és szoftverfejlesztési elvek</h2>
+<h3 id="architektúra-minták">26.1 Architektúra minták</h3>
+<p><strong>Clean Architecture</strong> (Uncle Bob), <strong>Android Architecture Components – MVVM</strong> (LifecycleObserver, LiveData, ViewModel), MVP, MVVM, <strong>MVI</strong>. Compose esetén jellemzően <strong>MVVM/MVI</strong> ViewModellel és Flow-val.</p>
+<h3 id="kódromlás-code-rot">26.2 Kódromlás (code rot)</h3>
+<p>A projekt tiszta architektúrával indul, majd idővel hackek, if-ágak, átláthatatlan viselkedés. A romlott design tünetei:</p>
+<ul>
+<li><strong>Merevség:</strong> egyre nehezebb módosítani, drága a változtatás</li>
+<li><strong>Törékenység:</strong> egy modul módosítása egy másik modulban okoz hibát</li>
+<li><strong>Mozdulatlanság:</strong> a részek nem szervezhetők ki és használhatók újra máshol (pl. login modul). Megoldás: <strong>rétegek</strong> (DB és UI szétválasztása)</li>
+<li><strong>Nyúlékonyság:</strong> a <strong>struktúráé</strong> (könnyebb hackelni, mint új osztályt írni) és a <strong>környezeté</strong> (fordítás, teszt, checkin lassú)</li>
+</ul>
+<p><strong>Oka:</strong> változó követelmények, amelyek a <strong>modulok közti nem megfelelő függőségekre</strong> hatnak. Segít az objektumorientált tervezés: <strong>SOLID</strong>.</p>
+<h3 id="solid">26.3 SOLID</h3>
+
+<table>
+<thead>
+<tr>
+<th>Betű</th>
+<th>Elv</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S</strong></td>
+<td>Single Responsibility Principle (egy felelősség)</td>
+</tr>
+<tr>
+<td><strong>O</strong></td>
+<td>Open/Closed Principle (bővítésre nyitott, módosításra zárt)</td>
+</tr>
+<tr>
+<td><strong>L</strong></td>
+<td>Liskov Substitution Principle</td>
+</tr>
+<tr>
+<td><strong>I</strong></td>
+<td>Interface Segregation Principle</td>
+</tr>
+<tr>
+<td><strong>D</strong></td>
+<td>Dependency Inversion Principle</td>
+</tr>
+</tbody>
+</table><h3 id="android-fejlesztési-javaslatok-és-az-architekt-feladatai">26.4 Android fejlesztési javaslatok és az architekt feladatai</h3>
+<ul>
+<li>Hibamentes, hatékony működés; megfelelő osztálykönyvtárak; <strong>verziókezelés, CI, tesztelés (unit, integrációs, UI)</strong>; <strong>clean code</strong> (kódminőség, újrafelhasználhatóság, SOLID, refaktor); optimalizálás (memória, CPU, <strong>energiafogyasztás</strong>).</li>
+<li><strong>Architekt:</strong> Android verzió kiválasztása, alkalmazás architektúrája, komponensek, UI tervek ellenőrzése (mockup vs. specifikáció, tablet), hálózati kommunikáció (protokoll, biztonság), teljesítmény (kell-e natív támogatás), külső könyvtárak, tesztkörnyezet, kódminőség, CI és verziókezelési konvenciók, függőségek és licencek, publikációs körülmények.</li>
+</ul>
+<hr>
+<h2 id="összehasonlító-táblázatok-és-gyakorló-kérdések">27. Összehasonlító táblázatok és gyakorló kérdések</h2>
+<h3 id="összehasonlítások">27.1 Összehasonlítások</h3>
+
+<table>
+<thead>
+<tr>
+<th>Téma</th>
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>val</code> / <code>var</code></td>
+<td>egyszer kap értéket</td>
+<td>módosítható</td>
+</tr>
+<tr>
+<td><code>?.</code> / <code>?:</code> / <code>!!</code></td>
+<td>biztonságos hívás</td>
+<td>Elvis: alapérték / null esetén kivétel</td>
+</tr>
+<tr>
+<td><code>dp</code> / <code>sp</code></td>
+<td>layout méretek</td>
+<td>szövegméret (a felhasználó beállítását is követi)</td>
+</tr>
+<tr>
+<td>Explicit / implicit Intent</td>
+<td>konkrét osztály a cél</td>
+<td>a feladat leírása (action + data)</td>
+</tr>
+<tr>
+<td>Started / Bound Service</td>
+<td><code>startService</code>, a hívótól függetlenül fut</td>
+<td><code>bindService</code>, kliens–szerver jelleg</td>
+</tr>
+<tr>
+<td><code>remember</code> / <code>rememberSaveable</code></td>
+<td>recompositiont túléli</td>
+<td>konfigurációváltozást is túléli</td>
+</tr>
+<tr>
+<td>Stateful / stateless composable</td>
+<td>belső állapot</td>
+<td>állapotot paraméterként kap (state hoisting)</td>
+</tr>
+<tr>
+<td>Row / Column / Box</td>
+<td>vízszintes</td>
+<td>függőleges / egymás fölött</td>
+</tr>
+<tr>
+<td>Arrangement / Alignment</td>
+<td>fő tengelyen elosztás</td>
+<td>kereszttengelyen igazítás</td>
+</tr>
+<tr>
+<td>LinearLayout / ConstraintLayout</td>
+<td>egy irányú, súlyozás</td>
+<td>szabályok (constraint), lapos hierarchia</td>
+</tr>
+<tr>
+<td><code>LaunchedEffect</code> / <code>DisposableEffect</code> / <code>SideEffect</code></td>
+<td>coroutine, kulcsváltozáskor újra / takarítás (<code>onDispose</code>)</td>
+<td>minden recompositionnél lefut</td>
+</tr>
+<tr>
+<td>SharedPreferences / SQLite (Room)</td>
+<td>kulcs–érték, kis adat</td>
+<td>strukturált adat</td>
+</tr>
+<tr>
+<td>Internal / external storage</td>
+<td>csak az app éri el</td>
+<td>bárki írhatja, olvashatja, törölheti</td>
+</tr>
+<tr>
+<td>ContentProvider / Intent</td>
+<td>strukturált adat megosztása alkalmazások közt</td>
+<td>üzenet egy komponensnek (kisebb extra adattal)</td>
+</tr>
+<tr>
+<td>Manifestben / kódból regisztrált receiver</td>
+<td><code>&lt;receiver&gt;</code></td>
+<td>dinamikus (nem kell a Manifestben)</td>
+</tr>
+<tr>
+<td>Polling / FCM push</td>
+<td>a kliens kérdez</td>
+<td>a szerver kezdeményez</td>
+</tr>
+<tr>
+<td>Navigation 2 / 3</td>
+<td>NavHost, string útvonalak</td>
+<td>BackStack lista, <code>NavKey</code> típusos célok, NavDisplay</td>
+</tr>
+<tr>
+<td>Retrofit <code>enqueue</code> / <code>execute</code></td>
+<td>aszinkron</td>
+<td>szinkron (main szálon tilos)</td>
+</tr>
+<tr>
+<td>Room / SQLite API</td>
+<td>Entity, DAO, Database annotációk</td>
+<td>SQLiteOpenHelper, Cursor, ContentValues</td>
+</tr>
+</tbody>
+</table><h3 id="gyakori-igazhamis-állítások">27.2 Gyakori igaz/hamis állítások</h3>
+
+<table>
+<thead>
+<tr>
+<th>Állítás</th>
+<th>Válasz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 Android komponens van</td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td>Kötelező legalább egy Activity egy alkalmazáshoz</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>Az életciklus függvényeknél kötelező az ősosztály implementációjának meghívása</td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td>Kötelező minden életciklus függvényt felülírni</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>Az Activity élete során minden callback csak egyszer hívódhat</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>A Manifestben minden komponenst fel kell sorolni (kivéve a dinamikusan regisztrált BR-t)</td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td><code>px = dp × (dpi / 160)</code></td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td>Az Android automatikusan átméretezi a képet, ha nincs megfelelően illeszkedő</td>
+<td><strong>Kétértelmű</strong>: az előadás szerint a rendszer a sűrűség alapján skálázza a kép erőforrásokat, de ha nincs pontos egyezés, alacsonyabb sűrűségű erőforrást választ. A kvízben (melyik NEM igaz?) valószínűbb a <em>„pixelben nem adhatók meg”</em> a hamis állítás</td>
+</tr>
+<tr>
+<td>Az Android támogatja a sűrűségfüggetlen megjelenítést</td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td>Pixelben közvetlenül nem adhatók meg a méretek</td>
+<td><strong>H</strong> (megadhatók, de nem ajánlott)</td>
+</tr>
+<tr>
+<td>A <code>Service</code> külön szálon fut alapból</td>
+<td><strong>H</strong> (a fő szálon)</td>
+</tr>
+<tr>
+<td>A Service-t az OS állítja le, ha a feladat végzett</td>
+<td><strong>H</strong> (<code>stopSelf()</code> / <code>stopService()</code>)</td>
+</tr>
+<tr>
+<td>Intent filter nélkül a komponens csak explicit Intentet fogad</td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td>A Compose TextField önmagát frissíti</td>
+<td><strong>H</strong> (az állapot változásakor frissül)</td>
+</tr>
+<tr>
+<td><code>remember</code> túléli a konfigurációváltozást</td>
+<td><strong>H</strong> (<code>rememberSaveable</code> igen)</td>
+</tr>
+<tr>
+<td>A SQLite ellenőrzi az oszlop típusát íráskor</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>A hálózati hívást a UI szálon kell végezni</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>A UI csak a fő szálból módosítható</td>
+<td><strong>I</strong></td>
+</tr>
+</tbody>
+</table><h3 id="gyakorló-kérdések-az-előadásokból">27.3 Gyakorló kérdések (az előadásokból)</h3>
+<ol>
+<li>Magyarázza el a fordítás mechanizmusát (forrás → <code>.apk</code>)!</li>
+<li>Milyen komponensekből épülhet fel egy Android alkalmazás? Mi a Service?</li>
+<li>Mit kell tartalmaznia a Manifest állománynak?</li>
+<li>Kötelező-e az ősosztály implementációját meghívni az életciklus callback-ekben?</li>
+<li>Ha A Activity-ből B-re váltunk, milyen sorrendben hívódnak az életciklus függvények? <em>(A.onPause → B.onCreate, onStart, onResume → A.onStop)</em></li>
+<li>Magyarázza el az Activity Back Stack működési elvét! <em>(LIFO)</em></li>
+<li>Mit nevezünk explicit Intentnek? <em>(konkrét osztály megadása)</em></li>
+<li>Mi a különbség az Intent és a ContentProvider között?</li>
+<li>Mi a state hoisting és milyen előnyei vannak?</li>
+<li>Mi a Compose függvények 5 alapelve?</li>
+<li>Mi a különbség a <code>LaunchedEffect</code>, <code>DisposableEffect</code> és <code>SideEffect</code> között?</li>
+<li>Hogyan kérünk futási idejű engedélyt?</li>
+<li>Mi a Room három fő eleme?</li>
+<li>Mi a Retrofit és hogyan használjuk (interface, builder, converter, <code>enqueue</code>)?</li>
+<li>Mi a különbség a Started és a Bound Service között?</li>
+</ol>
+<p><strong>Android interjú kérdések (az utolsó előadásból):</strong></p>
+<ol>
+<li>Írja le az APK formátumot! 2. Mik az Activity életciklus fázisai? 3. Mi az <code>.apk</code> jelentősége? 4. <strong>Mi a különbség a Service és a Thread között?</strong> <em>(a Service egy alkalmazáskomponens, amelyet a rendszer kezel, alapból a fő szálon fut; a Thread egy végrehajtási szál, amit mi indítunk)</em> 5. Mi a Content Provider? 6. <strong>Mikor következik be ANR?</strong> <em>(ha a fő szál kb. 5 másodpercig blokkolt)</em> 7. Mi a BroadcastReceiver?</li>
+</ol>
+<h3 id="gyors-ellenőrzőlista-fejlesztéshez">27.4 Gyors ellenőrzőlista fejlesztéshez</h3>
+<ul>
+<li><strong>Kotlin:</strong> <code>val</code> az alap, <code>?.</code> és <code>?:</code> a <code>!!</code> helyett, lambda utolsó paraméterként a zárójelen kívül.</li>
+<li><strong>UI:</strong> dp/sp, <code>wrap_content</code>/<code>match_parent</code>, <strong>ne használj AbsoluteLayoutot</strong>, alternatív erőforrások (sűrűség, nyelv).</li>
+<li><strong>Compose:</strong> állapotot emelj ki (state hoisting), <code>rememberSaveable</code>, composable-ben ne legyen mellékhatás, listához <code>LazyColumn</code>, kép és tárolás Compose-on kívül.</li>
+<li><strong>Szálak és hálózat:</strong> soha ne blokkold a main szálat, <code>INTERNET</code> engedély, timeout, válaszkód ellenőrzése, hibakezelés.</li>
+<li><strong>Adat:</strong> strukturáltra Room, kis beállításokra SharedPreferences/DataStore, külső tárat ellenőrizd használat előtt.</li>
+<li><strong>Engedély:</strong> csak ami kell, csak amikor kell, magyarázattal, mindkét módon tesztelve.</li>
+<li><strong>Életciklus:</strong> feliratkozás <code>onStart</code>/<code>onResume</code>, leiratkozás <code>onStop</code>/<code>onPause</code>, mentés <code>onPause</code>-ban, felszabadítás <code>onDestroy</code>-ban.</li>
+</ul>
+<blockquote>
+<h3 id="hasznos-források">27.5 Hasznos források</h3>
+<a href="http://developer.android.com">developer.android.com</a> (Compose tutorial, State, Side effects, Navigation 3), <a href="http://kotlinlang.org/docs">kotlinlang.org/docs</a>, <a href="http://square.github.io/retrofit">square.github.io/retrofit</a>, Material Design 3 (<a href="http://m3.material.io">m3.material.io</a>), Jetpack Compose Playground (<a href="http://foso.github.io">foso.github.io</a>), <a href="http://firebase.google.com/docs">firebase.google.com/docs</a>. A demó kódok a kurzus GitHub szervezetében találhatók (VIAUAD02), például <code>StudentGradeDemo</code>, <code>TodoDemo</code>, <code>RetrofitHTTPDemos</code>.
+</blockquote>
+</body>
+</html>
+
